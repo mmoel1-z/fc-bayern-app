@@ -99,3 +99,21 @@ export function liveMinute(m: Match, now = Date.now()): string {
   if (min <= 60) return 'Halbzeit'
   return `${Math.min(90, min - 15)}'`
 }
+
+/** Kurzes Datum wie "Fr 18.12." */
+export function shortDate(d: Date): string {
+  const wd = d.toLocaleDateString('de-DE', { timeZone: TZ, weekday: 'short' }).replace('.', '')
+  const dm = d.toLocaleDateString('de-DE', { timeZone: TZ, day: '2-digit', month: '2-digit' })
+  return `${wd} ${dm}`
+}
+
+function dayKey(d: Date): string {
+  return d.toLocaleDateString('de-DE', { timeZone: TZ })
+}
+
+/** "Heute", "Morgen" oder kurzes Datum. */
+export function dayLabel(d: Date, now = Date.now()): string {
+  if (dayKey(d) === dayKey(new Date(now))) return 'Heute'
+  if (dayKey(d) === dayKey(new Date(now + 86_400_000))) return 'Morgen'
+  return shortDate(d)
+}

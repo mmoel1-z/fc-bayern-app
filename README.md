@@ -9,6 +9,10 @@ Nicht verbunden mit der FC Bayern München AG.
 - Kein eigenes Backend: Spieldaten kommen live aus [OpenLigaDB](https://www.openligadb.de) (FC Bayern = Team-ID 40)
 - Hosting auf GitHub Pages, jeder Push auf `main` wird automatisch gebaut und veröffentlicht
 
+## Design
+
+Variante D: Farben Grafit `#17191d`, Silber `#c9ced5`, Rot `#e3062c`; Schriften Unbounded (Überschriften, Zahlen) und Manrope (Text), lokal eingebunden über Fontsource. Die Entwürfe liegen in `design/varianten.html`.
+
 ## Lokal starten
 
 ```powershell
@@ -22,5 +26,6 @@ npm run dev
 |---|---|---|
 | 1 | Grundgerüst, Navigation, Deployment | fertig |
 | 2 | Spiele, Ergebnisse, Tabelle (OpenLigaDB) | fertig |
+| 2b | Neues Design (Variante D), Seite „Saison“ mit Spielen und Tabelle | fertig |
 | 3 | Kader & Spielerprofile (`kader.json`) | offen |
 | 4 | News per GitHub Action (`news.json`) | offen |

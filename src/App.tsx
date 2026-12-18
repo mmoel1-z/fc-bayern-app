@@ -1,8 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import Start from './pages/Start'
-import Spiele from './pages/Spiele'
-import Tabelle from './pages/Tabelle'
+import Saison from './pages/Saison'
 import Kader from './pages/Kader'
 import News from './pages/News'
 
@@ -11,8 +10,10 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Start />} />
-        <Route path="spiele" element={<Spiele />} />
-        <Route path="tabelle" element={<Tabelle />} />
+        <Route path="saison" element={<Saison />} />
+        {/* alte Adressen leiten weiter */}
+        <Route path="spiele" element={<Navigate to="/saison" replace />} />
+        <Route path="tabelle" element={<Navigate to="/saison" replace />} />
         <Route path="kader" element={<Kader />} />
         <Route path="news" element={<News />} />
         <Route path="*" element={<Navigate to="/" replace />} />

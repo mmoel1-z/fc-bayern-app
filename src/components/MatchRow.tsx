@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { BAYERN_ID, competitionOf, type Match } from '../api/openligadb'
 import Crest from './Crest'
 import {
-  formatDate,
   formatTime,
   halftime,
   isLive,
@@ -10,10 +9,13 @@ import {
   liveMinute,
   outcome,
   score,
+  shortDate,
   teamLabel,
 } from '../lib/match'
 
-/** Eine Zeile im Spielplan. Beendete Spiele lassen sich für die Torschützen aufklappen. */
+const WORD = { S: 'Sieg', U: 'Unentschieden', N: 'Niederlage' } as const
+
+/** Eine Spielzeile. Spiele mit Toren oder Stadion lassen sich aufklappen. */
 export default function MatchRow({ match }: { match: Match }) {
   const [open, setOpen] = useState(false)
   const date = kickoff(match)
@@ -23,54 +25,54 @@ export default function MatchRow({ match }: { match: Match }) {
   const comp = competitionOf(match.leagueShortcut)
   const ht = halftime(match)
   const canOpen = match.goals.length > 0 || !!match.location?.locationStadium
+  const showTime = !match.matchIsFinished && !live
 
-  const team = (t: Match['team1']) => (
-    <span className={`match__team${t.teamId === BAYERN_ID ? ' match__team--bayern' : ''}`}>
-      <Crest url={t.teamIconUrl} name={t.teamName} size={24} />
-      <span className="match__name">{teamLabel(t)}</span>
+  const team = (t: Match['team1'], home: boolean) => (
+    <span className={`row__team${home ? ' row__team--home' : ''}${t.teamId === BAYERN_ID ? ' row__team--fcb' : ''}`}>
+      <Crest url={t.teamIconUrl} name={t.teamName} size={22} />
+      <span className="row__name">{teamLabel(t)}</span>
     </span>
   )
 
   return (
-    <li className={`match${live ? ' match--live' : ''}`}>
+    <li className={`row${live ? ' row--live' : ''}`}>
       <button
         type="button"
-        className="match__main"
+        className="row__main"
         onClick={() => canOpen && setOpen((o) => !o)}
         aria-expanded={canOpen ? open : undefined}
         disabled={!canOpen}
       >
-        <span className="match__meta">
-          <span className={`comp comp--${comp.shortcut.toLowerCase()}`}>{comp.short}</span>
-          <span>{formatDate(date)}</span>
-          {!match.matchIsFinished && !live && <span>{formatTime(date)}</span>}
-        </span>
-
-        <span className="match__teams">
-          {team(match.team1)}
-          <span className="match__score">
-            {s ? (
-              <>
-                {s.home}:{s.away}
-                {s.label && <small>{/elfmeter/i.test(s.label) ? 'i.E.' : 'n.V.'}</small>}
-              </>
-            ) : (
-              <span className="match__vs">–:–</span>
-            )}
+        <span className="row__when">
+          <b>{shortDate(date)}</b>
+          <span className={`comp comp--${comp.shortcut.toLowerCase()}`} title={comp.name}>
+            {comp.short}
           </span>
-          {team(match.team2)}
         </span>
-
-        <span className="match__end">
+        {team(match.team1, true)}
+        <span className={`row__score${showTime ? ' row__score--time' : ''}`}>
+          {showTime ? formatTime(date) : s ? `${s.home}:${s.away}` : '–:–'}
+          {s?.label && <small>{/elfmeter/i.test(s.label) ? 'i.E.' : 'n.V.'}</small>}
+        </span>
+        {team(match.team2, false)}
+        <span className="row__end">
           {live && <span className="live">{liveMinute(match)}</span>}
-          {res && <span className={`result result--${res}`} title={{ S: 'Sieg', U: 'Unentschieden', N: 'Niederlage' }[res]}>{res}</span>}
+          {res && (
+            <span className={`res res--${res}`} title={WORD[res]}>
+              {res}
+            </span>
+          )}
         </span>
       </button>
 
       {open && (
-        <div className="match__details">
-          <p className="match__info">
-            {match.group?.groupName && <span>{comp.name}, {match.group.groupName}</span>}
+        <div className="row__details">
+          <p className="row__info">
+            {match.group?.groupName && (
+              <span>
+                {comp.name}, {match.group.groupName}
+              </span>
+            )}
             {match.location?.locationStadium && (
               <span>
                 {match.location.locationStadium}
@@ -78,14 +80,20 @@ export default function MatchRow({ match }: { match: Match }) {
               </span>
             )}
             {match.numberOfViewers ? <span>{match.numberOfViewers.toLocaleString('de-DE')} Zuschauer</span> : null}
-            {ht && <span>Halbzeit {ht.home}:{ht.away}</span>}
+            {ht && (
+              <span>
+                Halbzeit {ht.home}:{ht.away}
+              </span>
+            )}
           </p>
           {match.goals.length > 0 && (
             <ol className="goals">
               {match.goals.map((g) => (
                 <li key={g.goalID}>
                   <span className="goals__min">{g.matchMinute != null ? `${g.matchMinute}'` : ''}</span>
-                  <span className="goals__score">{g.scoreTeam1}:{g.scoreTeam2}</span>
+                  <span className="goals__score">
+                    {g.scoreTeam1}:{g.scoreTeam2}
+                  </span>
                   <span>
                     {g.goalGetterName}
                     {g.isPenalty && ' (Elfmeter)'}

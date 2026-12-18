@@ -10,10 +10,12 @@ type Props = {
 export default function Placeholder({ title, phase, children }: Props) {
   return (
     <section className="page">
-      <h1 className="page__title">{title}</h1>
-      <div className="card card--empty">
-        <span className="badge">Kommt in Phase {phase}</span>
-        <p>{children}</p>
+      <header className="page__head">
+        <h1 className="page__title">{title}</h1>
+        <p className="page__sub">Kommt in Phase {phase}</p>
+      </header>
+      <div className="tile">
+        <p className="empty">{children}</p>
       </div>
     </section>
   )

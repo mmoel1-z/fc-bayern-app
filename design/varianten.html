@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FC Bayern Fan-App – Entwürfe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Rahmen der Entwurfsseite (neutral) ---------- */
+  :root { font-family: system-ui, 'Segoe UI', sans-serif; color: #24262b; background: #dfe1e5; }
+  body { margin: 0; padding: 28px 24px 60px; }
+  .doc { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+  .doc h1 { margin: 0; font-size: 1.5rem; }
+  .doc > p { margin: 0; color: #555a63; max-width: 70ch; }
+  .switch { display: flex; gap: 8px; flex-wrap: wrap; }
+  .switch button { font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 10px; border: 1px solid #c4c7cd; background: #fff; cursor: pointer; text-align: left; }
+  .switch button small { display: block; font-weight: 400; color: #666b74; }
+  .switch button[aria-pressed='true'] { border-color: #24262b; box-shadow: inset 0 0 0 1px #24262b; }
+  .info { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; background: #fff; border-radius: 12px; padding: 18px 20px; }
+  .info h2 { margin: 0 0 6px; font-size: 1.15rem; }
+  .info p { margin: 0; color: #555a63; font-size: .92rem; max-width: 60ch; }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sw { display: flex; flex-direction: column; gap: 4px; font-size: .72rem; color: #555a63; }
+  .sw i { width: 46px; height: 46px; border-radius: 8px; border: 1px solid rgb(0 0 0 / 12%); }
+  .fonts { font-size: .9rem; color: #555a63; display: flex; flex-direction: column; gap: 6px; }
+  .fonts b { color: #24262b; font-size: 1.25rem; font-weight: 700; display: block; line-height: 1.15; }
+  .stage-label { font-size: .85rem; font-weight: 600; color: #555a63; margin: 0 0 8px; }
+  .phones { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+  .frame { border-radius: 14px; overflow: hidden; box-shadow: 0 12px 40px rgb(0 0 0 / 18%); background: #fff; }
+  .frame--desk { width: 100%; height: 640px; overflow-y: auto; }
+  .frame--phone { width: 375px; height: 760px; border-radius: 36px; border: 10px solid #1d1f23; overflow-y: auto; position: relative; }
+  .frame--phone::-webkit-scrollbar, .frame--desk::-webkit-scrollbar { width: 0; }
+
+  /* ---------- Varianten als Design-Tokens ---------- */
+  .app {
+    --radius-l: 16px; --radius-s: 8px;
+    --stretch: 100%;
+    container-type: inline-size;
+    min-height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: var(--font-body);
+    display: flex; flex-direction: column;
+  }
+  :is([data-v='a'],[data-v='d']) .app {
+    --bg: #17191d; --surface: #212429; --surface-2: #2b2f35; --line: #353940;
+    --text: #f1f2f4; --muted: #9ca2ab; --silver: #c9ced5; --red: #e3062c; --red-ink: #ff3b5c;
+    --win: #3fbf7f; --loss: #ff5d73; --draw: #8d939c;
+    --font-display: 'Barlow Condensed', sans-serif; --font-body: 'Barlow', sans-serif;
+    --radius-l: 10px; --radius-s: 6px;
+  }
+  [data-v='b'] .app {
+    --bg: #ffffff; --surface: #ffffff; --surface-2: #f5f5f6; --line: #e6e6e9;
+    --text: #15171b; --muted: #6a6e77; --silver: #b9bdc4; --red: #dc052d; --red-ink: #c10027;
+    --win: #1d8f50; --loss: #c10027; --draw: #8a8e96;
+    --font-display: 'Archivo', sans-serif; --font-body: 'Archivo', sans-serif;
+    --stretch: 125%; --radius-l: 20px; --radius-s: 10px;
+  }
+  [data-v='c'] .app {
+    --bg: #e8ebee; --surface: #f8f9fa; --surface-2: #eef0f2; --line: #d7dbe0;
+    --text: #1b1e23; --muted: #5d646e; --silver: #aeb4bd; --red: #c8102e; --red-ink: #b00d28;
+    --win: #1d8f50; --loss: #b00d28; --draw: #858b94;
+    --font-display: 'Unbounded', sans-serif; --font-body: 'Manrope', sans-serif;
+    --radius-l: 26px; --radius-s: 12px;
+  }
+
+  /* ---------- App-Gerüst ---------- */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 16px; position: sticky; top: 0; z-index: 2; }
+  :is([data-v='a'],[data-v='d']) .top { background: rgb(23 25 29 / 86%); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  [data-v='b'] .top { background: var(--red); color: #fff; }
+  [data-v='c'] .top { background: rgb(232 235 238 / 85%); backdrop-filter: blur(10px); }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-stretch: var(--stretch); font-weight: 700; font-size: 1.1rem; letter-spacing: .01em; }
+  :is([data-v='a'],[data-v='d']) .brand { font-size: 1.35rem; text-transform: uppercase; letter-spacing: .04em; }
+  [data-v='c'] .brand { font-size: 1rem; }
+  .mark { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--red); color: #fff; }
+  [data-v='b'] .mark { background: #fff; color: var(--red); }
+  [data-v='c'] .mark { background: linear-gradient(135deg, #f6f7f8, #c3c8cf 50%, #eef0f2 60%, #a9afb8); color: var(--red); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%); }
+  .mark svg { width: 16px; height: 16px; }
+  .topnav { display: none; gap: 4px; }
+  .topnav a { text-decoration: none; color: inherit; padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: .95rem; opacity: .75; }
+  .topnav a.on { opacity: 1; }
+  :is([data-v='a'],[data-v='d']) .topnav a.on { background: var(--surface-2); }
+  [data-v='b'] .topnav a.on { background: #fff; color: var(--red); }
+  [data-v='c'] .topnav a.on { background: var(--surface); box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
+  .main { flex: 1; padding: 6px 16px 28px; display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 1080px; margin: 0 auto; box-sizing: border-box; }
+  .title { font-family: var(--font-display); font-stretch: var(--stretch); font-weight: 800; font-size: 2rem; line-height: 1; margin: 14px 0 2px; letter-spacing: -.01em; }
+  :is([data-v='a'],[data-v='d']) .title { text-transform: uppercase; font-size: 2.6rem; letter-spacing: .01em; }
+  [data-v='c'] .title { font-weight: 600; font-size: 1.7rem; letter-spacing: -.02em; }
+  .title small { display: block; font-family: var(--font-body); font-stretch: 100%; font-size: .9rem; font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; margin-top: 8px; }
+
+  .botnav { position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); z-index: 2; }
+  .botnav a { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 0 10px; font-size: .72rem; font-weight: 600; color: var(--muted); text-decoration: none; }
+  .botnav svg { width: 22px; height: 22px; }
+  .botnav a.on { color: var(--red-ink); }
+  :is([data-v='a'],[data-v='d']) .botnav { background: rgb(33 36 41 / 92%); backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
+  :is([data-v='a'],[data-v='d']) .botnav a.on { color: #fff; }
+  :is([data-v='a'],[data-v='d']) .botnav a.on svg { color: var(--red); }
+  [data-v='b'] .botnav { background: #fff; border-top: 1px solid var(--line); }
+  [data-v='c'] .botnav { margin: 0 14px 14px; border-radius: 999px; background: rgb(27 30 35 / 92%); backdrop-filter: blur(10px); }
+  [data-v='c'] .botnav a { color: #aab0b8; }
+  [data-v='c'] .botnav a.on { color: #fff; }
+
+  @container (min-width: 760px) {
+    .topnav { display: flex; }
+    .botnav { display: none; }
+    .main { padding: 10px 28px 40px; }
+  }
+
+  /* ---------- Kacheln ---------- */
+  .grid { display: grid; gap: 16px; }
+  @container (min-width: 760px) { .grid { grid-template-columns: 7fr 5fr; align-items: start; } }
+  .tile { background: var(--surface); border-radius: var(--radius-l); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  :is([data-v='a'],[data-v='d']) .tile { border: 1px solid var(--line); }
+  [data-v='b'] .tile { border: 1px solid var(--line); }
+  [data-v='c'] .tile { box-shadow: 0 1px 0 rgb(255 255 255 / 70%) inset, 0 10px 30px -18px rgb(30 40 60 / 35%); }
+  .tile__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .tile__title { font-family: var(--font-display); font-stretch: var(--stretch); font-weight: 800; font-size: 1.3rem; margin: 0; }
+  :is([data-v='a'],[data-v='d']) .tile__title { text-transform: uppercase; font-size: 1.5rem; letter-spacing: .02em; }
+  [data-v='c'] .tile__title { font-weight: 600; font-size: 1.1rem; }
+  .tile__sub { font-size: .85rem; color: var(--muted); }
+
+  .seg { display: inline-grid; grid-auto-flow: column; padding: 3px; border-radius: 999px; background: var(--surface-2); }
+  .seg button { font: inherit; font-size: .85rem; font-weight: 600; border: 0; background: none; color: var(--muted); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+  .seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgb(0 0 0 / 14%); }
+  :is([data-v='a'],[data-v='d']) .seg button.on { background: var(--red); color: #fff; }
+  [data-v='c'] .seg button.on { background: var(--text); color: #fff; }
+
+  /* Spielzeilen */
+  .rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .row { display: grid; grid-template-columns: 58px 1fr auto 1fr 28px; align-items: center; gap: 8px; padding: 10px 2px; border-top: 1px solid var(--line); font-size: .95rem; }
+  .row:first-child { border-top: 0; }
+  .when { display: flex; flex-direction: column; font-size: .75rem; color: var(--muted); line-height: 1.25; }
+  .when b { color: var(--text); font-weight: 600; font-size: .8rem; }
+  .team { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .team span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .team--home { justify-content: flex-end; text-align: right; }
+  .team--fcb { font-weight: 700; }
+  .score { font-family: var(--font-display); font-stretch: var(--stretch); font-weight: 800; font-size: 1.1rem; min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+  :is([data-v='a'],[data-v='d']) .score { font-size: 1.35rem; }
+  [data-v='c'] .score { font-weight: 600; font-size: 1rem; }
+  .app .score.score--time { font-family: var(--font-body); font-stretch: 100%; font-weight: 600; font-size: .85rem; color: var(--muted); letter-spacing: 0; }
+  /* Schmale Ansicht: Datum und Wettbewerb über die Paarung, damit Namen ganz lesbar bleiben */
+  @container (max-width: 520px) {
+    .row { grid-template-columns: 1fr auto 1fr auto; row-gap: 6px; column-gap: 6px; font-size: .9rem; }
+    .row .score { min-width: 38px; }
+    .when { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; }
+    .when .comp { margin-top: 0 !important; }
+  }
+  .comp { font-size: .66rem; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 1px 4px; text-align: center; }
+  .comp--cl { color: var(--text); border-color: var(--silver); background: var(--surface-2); }
+  .res { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: .72rem; font-weight: 800; color: #fff; }
+  .res--S { background: var(--win); } .res--U { background: var(--draw); } .res--N { background: var(--loss); }
+  .crest { width: 22px; height: 22px; object-fit: contain; flex-shrink: 0; }
+  .crest--fb { border-radius: 50%; background: var(--surface-2); color: var(--muted); font-size: .55rem; font-weight: 800; display: grid; place-items: center; }
+  .more { font: inherit; font-weight: 600; font-size: .88rem; border: 0; background: var(--surface-2); color: var(--text); padding: 10px; border-radius: var(--radius-s); cursor: pointer; }
+
+  /* Tabelle */
+  .tbl { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+  .tbl th { font-size: .75rem; font-weight: 600; color: var(--muted); text-align: right; padding: 0 6px 8px; }
+  .tbl th:nth-child(2) { text-align: left; }
+  .tbl td { padding: 8px 6px; text-align: right; border-top: 1px solid var(--line); }
+  .tbl td:nth-child(2) { text-align: left; }
+  .tbl td:first-child { width: 22px; color: var(--muted); font-weight: 600; position: relative; }
+  .tbl td:last-child { font-weight: 800; }
+  .tbl .club { display: flex; align-items: center; gap: 8px; }
+  .tbl tr.cl td:first-child::before { content: ''; position: absolute; left: -6px; top: 9px; bottom: 9px; width: 3px; border-radius: 3px; background: var(--silver); }
+  .tbl tr.fcb td { font-weight: 700; color: var(--text); }
+  :is([data-v='a'],[data-v='d']) .tbl tr.fcb td { background: rgb(227 6 44 / 16%); }
+  [data-v='b'] .tbl tr.fcb td { background: var(--red); color: #fff; border-top-color: var(--red); }
+  [data-v='b'] .tbl tr.fcb td:first-child::before { background: #fff; }
+  [data-v='c'] .tbl tr.fcb td { background: #fff; }
+  [data-v='c'] .tbl tr.fcb td:first-child { box-shadow: inset 3px 0 0 var(--red); }
+  .tbl tr.fcb td:first-child { border-radius: var(--radius-s) 0 0 var(--radius-s); }
+  .tbl tr.fcb td:last-child { border-radius: 0 var(--radius-s) var(--radius-s) 0; }
+
+  /* ---------- Startseite: das eine prägende Element je Variante ---------- */
+  .hero { border-radius: var(--radius-l); padding: 20px; display: flex; flex-direction: column; gap: 16px; position: relative; overflow: hidden; }
+  .hero__meta { font-size: .88rem; display: flex; justify-content: space-between; gap: 10px; }
+  .hero__teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; text-align: center; }
+  .hero__team { display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 700; }
+  .hero__team img { width: 56px; height: 56px; object-fit: contain; }
+  .hero__vs { font-family: var(--font-display); font-stretch: var(--stretch); font-weight: 800; font-size: 1.1rem; opacity: .7; }
+  .count { display: flex; justify-content: center; align-items: baseline; gap: 4px; font-family: var(--font-display); font-stretch: var(--stretch); font-variant-numeric: tabular-nums; }
+  .count span { display: inline-flex; flex-direction: column; align-items: center; }
+  .count em { font-style: normal; font-family: var(--font-body); font-stretch: 100%; font-size: .7rem; font-weight: 600; opacity: .7; margin-top: 2px; }
+  .count i { font-style: normal; opacity: .5; }
+
+  /* A: Anzeigetafel im Flutlicht */
+  :is([data-v='a'],[data-v='d']) .hero { background: radial-gradient(120% 90% at 50% -10%, #3a3f47 0%, #212429 55%); border: 1px solid var(--line); }
+  :is([data-v='a'],[data-v='d']) .hero__meta { color: var(--muted); }
+  :is([data-v='a'],[data-v='d']) .hero__team { font-family: var(--font-display); text-transform: uppercase; font-size: 1.3rem; letter-spacing: .03em; }
+  :is([data-v='a'],[data-v='d']) .count { font-size: 3.6rem; font-weight: 800; color: var(--silver); line-height: 1; }
+  :is([data-v='a'],[data-v='d']) .count i { color: var(--red); opacity: 1; }
+
+  /* B: Trikot mit Nadelstreifen */
+  [data-v='b'] .hero { background: repeating-linear-gradient(90deg, var(--red) 0 22px, #c9032a 22px 44px); color: #fff; border-radius: var(--radius-l); }
+  [data-v='b'] .hero__team { font-family: var(--font-display); font-stretch: 125%; font-weight: 900; font-size: 1.15rem; }
+  [data-v='b'] .hero__team img { background: #fff; border-radius: 50%; padding: 8px; width: 68px; height: 68px; box-sizing: border-box; }
+  [data-v='b'] .count { font-size: 2.6rem; font-weight: 900; font-stretch: 125%; }
+  [data-v='b'] .count em { color: #fff; }
+
+  /* C: Meisterschale in Silber */
+  [data-v='c'] .hero { background: linear-gradient(135deg, #fbfbfc 0%, #d6dadf 38%, #f4f5f7 52%, #c3c8cf 78%, #eceef1 100%); box-shadow: inset 0 1px 0 #fff, 0 16px 34px -20px rgb(30 40 60 / 45%); }
+  [data-v='c'] .hero__meta { color: var(--muted); }
+  [data-v='c'] .hero__vs { color: var(--red); opacity: 1; font-family: var(--font-display); font-weight: 600; }
+  [data-v='c'] .count { font-size: 2.4rem; font-weight: 600; color: var(--text); letter-spacing: -.02em; }
+  [data-v='c'] .count i { color: var(--red); opacity: 1; }
+
+
+  /* D: Farben von A, Schriften von C */
+  [data-v='d'] .app { --font-display: 'Unbounded', sans-serif; --font-body: 'Manrope', sans-serif; --radius-l: 16px; --radius-s: 10px; }
+  [data-v='d'] .brand { text-transform: none; letter-spacing: 0; font-size: 1rem; font-weight: 600; }
+  [data-v='d'] .title { text-transform: none; letter-spacing: -.02em; font-weight: 600; font-size: 1.9rem; }
+  [data-v='d'] .tile__title { text-transform: none; letter-spacing: -.01em; font-weight: 600; font-size: 1.1rem; }
+  [data-v='d'] .score { font-weight: 600; font-size: 1.05rem; }
+  [data-v='d'] .hero__team { text-transform: none; letter-spacing: 0; font-size: 1rem; font-weight: 600; }
+  [data-v='d'] .hero__vs { font-weight: 500; color: var(--red); opacity: 1; }
+  [data-v='d'] .count { font-size: 2.7rem; font-weight: 600; letter-spacing: -.02em; }
+
+  .form { display: flex; gap: 6px; }
+  .mini { display: flex; flex-direction: column; gap: 10px; }
+  .startgrid { display: grid; gap: 16px; }
+  @container (min-width: 760px) { .startgrid { grid-template-columns: 7fr 5fr; align-items: start; } }
+
+  .app :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>Entwürfe für die Fan-App</h1>
+  <p>Jede Variante zeigt die neue Seite „Saison“ (Spiele und Tabelle als zwei Kacheln) am PC und auf dem Handy, dazu die Startseite. Spiele und Tabelle sind echte Daten vom 18.12.2026, der Countdown läuft live.</p>
+
+  <div class="switch" role="group" aria-label="Variante wählen">
+    <button type="button" data-pick="d" aria-pressed="true">D: Flutlicht mit Unbounded<small>Farben von A, Schriften von C</small></button>
+    <button type="button" data-pick="a" aria-pressed="false">A: Flutlicht<small>Dunkel, Rot und Silber</small></button>
+    <button type="button" data-pick="b" aria-pressed="false">B: Trikot<small>Hell, Rot und Weiß</small></button>
+    <button type="button" data-pick="c" aria-pressed="false">C: Meisterschale<small>Hell, Rot und Silber</small></button>
+  </div>
+
+  <div class="info" id="info"></div>
+
+  <div id="stage" data-v="d">
+    <p class="stage-label">PC: Seite „Saison“</p>
+    <div class="frame frame--desk"><div class="app" data-screen="saison"></div></div>
+    <div class="phones" style="margin-top:28px">
+      <div><p class="stage-label">Handy: Startseite</p><div class="frame frame--phone"><div class="app" data-screen="start"></div></div></div>
+      <div><p class="stage-label">Handy: Saison</p><div class="frame frame--phone"><div class="app" data-screen="saison"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const VARIANTS = {
+  d: {
+    name: 'D: Flutlicht mit Unbounded',
+    text: 'Die Kombination: Grafit, Silber und Rot aus der Flutlicht-Variante, dazu die runde, moderne Unbounded für Überschriften und Zahlen und Manrope für den Text. Wirkt weniger nach Anzeigetafel, eher klar und hochwertig, bleibt aber abendlich und kontrastreich.',
+    colors: [['#17191d', 'Grafit'], ['#212429', 'Fläche'], ['#c9ced5', 'Silber'], ['#e3062c', 'Rot'], ['#f1f2f4', 'Text']],
+    fonts: [['Unbounded', 'font-family:Unbounded;font-weight:600', 'Überschriften und Zahlen'], ['Manrope', 'font-family:Manrope', 'Fließtext']],
+  },
+  a: {
+    name: 'A: Flutlicht',
+    text: 'Abendspiel-Stimmung: dunkler Grafit-Hintergrund, Silber für Zahlen, Rot nur als Akzent. Das prägende Element ist der Countdown in großen, schmalen Ziffern wie auf einer Stadion-Anzeigetafel. Schont abends den Akku und die Augen.',
+    colors: [['#17191d', 'Grafit'], ['#212429', 'Fläche'], ['#c9ced5', 'Silber'], ['#e3062c', 'Rot'], ['#f1f2f4', 'Text']],
+    fonts: [['Barlow Condensed', 'font-family:Barlow Condensed;font-weight:800;text-transform:uppercase', 'Überschriften und Zahlen'], ['Barlow', 'font-family:Barlow', 'Fließtext']],
+  },
+  b: {
+    name: 'B: Trikot',
+    text: 'Klassisch Rot-Weiß, hell und kräftig. Das nächste Spiel steht auf einem roten Block mit Nadelstreifen wie ein Heimtrikot. Überschriften in breiter, fetter Schrift, sonst viel Weiß und feine Linien statt Schatten.',
+    colors: [['#ffffff', 'Weiß'], ['#f5f5f6', 'Fläche'], ['#dc052d', 'Rot'], ['#c9032a', 'Streifen'], ['#15171b', 'Text']],
+    fonts: [['Archivo Expanded', 'font-family:Archivo;font-stretch:125%;font-weight:900', 'Überschriften (breit)'], ['Archivo', 'font-family:Archivo', 'Fließtext (normal breit)']],
+  },
+  c: {
+    name: 'C: Meisterschale',
+    text: 'Rot-Silber, hell und edel. Die Karte zum nächsten Spiel glänzt wie gebürstetes Silber, Rot setzt nur kleine Akzente. Runde Formen, weiche Tiefe und eine schwebende dunkle Navigationsleiste auf dem Handy.',
+    colors: [['#e8ebee', 'Hellsilber'], ['#f8f9fa', 'Fläche'], ['#aeb4bd', 'Silber'], ['#c8102e', 'Rot'], ['#1b1e23', 'Text']],
+    fonts: [['Unbounded', 'font-family:Unbounded;font-weight:600', 'Überschriften und Zahlen'], ['Manrope', 'font-family:Manrope', 'Fließtext']],
+  },
+}
+
+const UPCOMING = [
+  { d: 'Fr 18.12.', t: '20:30', c: 'BL', h: 'Bayern', a: 'Bremen' },
+  { d: 'Sa 09.01.', t: '18:30', c: 'BL', h: 'Gladbach', a: 'Bayern' },
+  { d: 'Mi 13.01.', t: '20:30', c: 'BL', h: 'Bayern', a: 'Leverkusen' },
+  { d: 'Sa 16.01.', t: '18:30', c: 'BL', h: 'Frankfurt', a: 'Bayern' },
+  { d: 'Mi 20.01.', t: '21:00', c: 'CL', h: 'ManU', a: 'Bayern' },
+]
+const RESULTS = [
+  { d: 'So 13.12.', c: 'BL', h: 'Hoffenheim', a: 'Bayern', s: '3:1', r: 'N' },
+  { d: 'Di 08.12.', c: 'CL', h: 'Bayern', a: 'Slavia Prag', s: '3:5', r: 'N' },
+  { d: 'Fr 04.12.', c: 'BL', h: 'Bayern', a: 'Paderborn', s: '1:0', r: 'S' },
+  { d: 'Di 01.12.', c: 'Pokal', h: 'Bayern', a: 'Hertha', s: '6:1', r: 'S' },
+  { d: 'Sa 28.11.', c: 'BL', h: 'HSV', a: 'Bayern', s: '0:0', r: 'U' },
+]
+let TABLE = [
+  ['Dortmund', 13, 12, 30], ['Leverkusen', 13, 13, 28], ['Freiburg', 13, 14, 27], ['Bayern', 13, 19, 26],
+  ['Leipzig', 13, 13, 22], ['Frankfurt', 13, -3, 20], ['Bremen', 13, 2, 19], ['Elversberg', 13, -1, 19],
+].map(([n, sp, diff, pts]) => ({ n, sp, diff, pts, icon: null }))
+const ICONS = {
+  Bayern: 'https://upload.wikimedia.org/wikipedia/commons/1/1f/Logo_FC_Bayern_M%C3%BCnchen_%282002%E2%80%932017%29.svg',
+  Bremen: 'https://upload.wikimedia.org/wikipedia/commons/b/be/SV-Werder-Bremen-Logo.svg',
+}
+const KICKOFF = new Date('2026-12-18T19:30:00Z')
+
+const crest = (n) => ICONS[n]
+  ? `<img class="crest" src="${ICONS[n]}" alt="" referrerpolicy="no-referrer">`
+  : `<span class="crest crest--fb">${n.slice(0, 3).toUpperCase()}</span>`
+const team = (n, home) => `<span class="team ${home ? 'team--home' : ''} ${n === 'Bayern' ? 'team--fcb' : ''}">${home ? `<span>${n}</span>${crest(n)}` : `${crest(n)}<span>${n}</span>`}</span>`
+const icon = {
+  start: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  saison: '<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="2"/>',
+  kader: '<path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z"/>',
+  news: '<path d="M5 4h11a1 1 0 0 1 1 1v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zM17 9h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3"/>',
+}
+const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon[k]}</svg>`
+const NAV = [['start', 'Start'], ['saison', 'Saison'], ['kader', 'Kader'], ['news', 'News']]
+
+function chrome(screen, body) {
+  return `
+    <header class="top">
+      <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12,4 20,10 17,20 7,20 4,10"/></svg></span>FC Bayern Fan-App</div>
+      <nav class="topnav">${NAV.map(([k, l]) => `<a href="#" class="${k === screen ? 'on' : ''}">${l}</a>`).join('')}</nav>
+    </header>
+    <main class="main">${body}</main>
+    <nav class="botnav">${NAV.map(([k, l]) => `<a href="#" class="${k === screen ? 'on' : ''}">${svg(k)}${l}</a>`).join('')}</nav>`
+}
+
+function matchRows(view) {
+  const list = view === 'kommend' ? UPCOMING : RESULTS
+  return list.map((m) => `
+    <li class="row">
+      <span class="when"><b>${m.d}</b><span class="comp ${m.c === 'CL' ? 'comp--cl' : ''}" style="align-self:flex-start;margin-top:3px">${m.c}</span></span>
+      ${team(m.h, true)}
+      <span class="score ${m.s ? '' : 'score--time'}">${m.s ?? m.t}</span>
+      ${team(m.a, false)}
+      ${m.r ? `<span class="res res--${m.r}" title="${{ S: 'Sieg', U: 'Unentschieden', N: 'Niederlage' }[m.r]}">${m.r}</span>` : '<span></span>'}
+    </li>`).join('')
+}
+
+function tableRows() {
+  return TABLE.slice(0, 8).map((r, i) => `
+    <tr class="${i < 4 ? 'cl' : ''} ${r.n === 'Bayern' ? 'fcb' : ''}">
+      <td>${i + 1}</td>
+      <td><span class="club">${crest(r.n)}${r.n}</span></td>
+      <td>${r.sp}</td><td>${r.diff > 0 ? '+' + r.diff : r.diff}</td><td>${r.pts}</td>
+    </tr>`).join('')
+}
+
+function saison() {
+  return chrome('saison', `
+    <h1 class="title">Saison<small>2026/27 mit Bundesliga, DFB-Pokal und Champions League</small></h1>
+    <div class="grid">
+      <section class="tile" aria-label="Spiele">
+        <div class="tile__head">
+          <h2 class="tile__title">Spiele</h2>
+          <div class="seg" role="tablist"><button class="on" data-view="kommend">Kommende</button><button data-view="ergebnisse">Ergebnisse</button></div>
+        </div>
+        <ul class="rows">${matchRows('kommend')}</ul>
+        <button class="more" type="button">Alle 24 Spiele anzeigen</button>
+      </section>
+      <section class="tile" aria-label="Tabelle">
+        <div class="tile__head"><h2 class="tile__title">Tabelle</h2><span class="tile__sub">Bundesliga, 13 Spieltage</span></div>
+        <table class="tbl">
+          <thead><tr><th>#</th><th>Verein</th><th>Sp</th><th>Diff</th><th>Pkt</th></tr></thead>
+          <tbody>${tableRows()}</tbody>
+        </table>
+        <button class="more" type="button">Ganze Tabelle anzeigen</button>
+      </section>
+    </div>`)
+}
+
+function start() {
+  return chrome('start', `
+    <div class="startgrid">
+      <section class="hero" aria-label="Nächstes Spiel">
+        <div class="hero__meta"><span>Bundesliga, 14. Spieltag</span><span>Heute 20:30</span></div>
+        <div class="hero__teams">
+          <div class="hero__team"><img src="${ICONS.Bayern}" alt="" referrerpolicy="no-referrer">Bayern</div>
+          <div class="hero__vs">vs</div>
+          <div class="hero__team"><img src="${ICONS.Bremen}" alt="" referrerpolicy="no-referrer">Bremen</div>
+        </div>
+        <div class="count" role="timer" aria-label="Zeit bis zum Anpfiff"></div>
+      </section>
+      <div class="mini">
+        <section class="tile">
+          <div class="tile__head"><h2 class="tile__title">Letztes Spiel</h2><span class="res res--N">N</span></div>
+          <ul class="rows">${matchRows('ergebnisse').split('</li>')[0]}</li></ul>
+        </section>
+        <section class="tile">
+          <div class="tile__head"><h2 class="tile__title">Form</h2><span class="tile__sub">letzte 5 Spiele</span></div>
+          <div class="form">${['U', 'S', 'S', 'N', 'N'].map((r) => `<span class="res res--${r}">${r}</span>`).join('')}</div>
+        </section>
+      </div>
+    </div>`)
+}
+
+function render() {
+  document.querySelectorAll('.app').forEach((el) => {
+    el.innerHTML = el.dataset.screen === 'start' ? start() : saison()
+  })
+  tickCountdown()
+}
+
+function tickCountdown() {
+  const diff = Math.max(0, KICKOFF - Date.now())
+  const h = Math.floor(diff / 3.6e6), m = Math.floor(diff / 6e4) % 60, s = Math.floor(diff / 1000) % 60
+  const p = (n) => String(n).padStart(2, '0')
+  document.querySelectorAll('.count').forEach((el) => {
+    el.innerHTML = `<span>${p(h)}<em>Std</em></span><i>:</i><span>${p(m)}<em>Min</em></span><i>:</i><span>${p(s)}<em>Sek</em></span>`
+  })
+}
+setInterval(tickCountdown, 1000)
+
+function showInfo(v) {
+  const d = VARIANTS[v]
+  document.getElementById('info').innerHTML = `
+    <div><h2>${d.name}</h2><p>${d.text}</p></div>
+    <div class="swatches">${d.colors.map(([hex, n]) => `<span class="sw"><i style="background:${hex}"></i>${n}<br>${hex}</span>`).join('')}</div>
+    <div class="fonts">${d.fonts.map(([n, css, role]) => `<span><b style="${css}">${n}</b>${role}</span>`).join('')}</div>`
+}
+
+document.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-pick]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+  document.getElementById('stage').dataset.v = b.dataset.pick
+  showInfo(b.dataset.pick)
+}))
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.seg button')
+  if (!btn) return
+  const tile = btn.closest('.tile')
+  tile.querySelectorAll('.seg button').forEach((x) => x.classList.toggle('on', x === btn))
+  tile.querySelector('.rows').innerHTML = matchRows(btn.dataset.view)
+})
+
+// Tabelle und Wappen live aus der OpenLigaDB holen (ohne Netz bleiben die festen Werte)
+fetch('https://api.openligadb.de/getbltable/bl1/2026').then((r) => r.json()).then((rows) => {
+  rows.forEach((r) => { if (r.teamIconUrl) ICONS[r.shortName || r.teamName] = r.teamIconUrl })
+  TABLE = rows.map((r) => ({ n: r.shortName || r.teamName, sp: r.matches, diff: r.goalDiff, pts: r.points }))
+  render()
+}).catch(() => {})
+
+showInfo('d')
+render()
+</script>
+</body>
+</html>
