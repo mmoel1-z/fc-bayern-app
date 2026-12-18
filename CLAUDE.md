@@ -5,7 +5,7 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Mar
 - Live: https://mmoel1-z.github.io/fc-bayern-app/
 - Repo: https://github.com/mmoel1-z/fc-bayern-app (öffentlich, Branch `main`, jeder Push deployt automatisch über `.github/workflows/deploy.yml`)
 
-## Stand (18.12.2026, Version 0.5.0)
+## Stand (18.12.2026, Version 0.6.0)
 
 | Phase | Inhalt | Stand |
 |---|---|---|
@@ -14,9 +14,10 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Mar
 | 2b | Design Variante D, Seite „Saison“ (Spiele + Tabelle als zwei Kacheln) | fertig |
 | 3 | Kader + Spielerprofile, Torschützen | fertig |
 | 4 | News-Feed per GitHub Action, Paywall-Angabe pro Artikel | fertig |
+| 5 | Neue Seitenstruktur Variante C (Start, Saison, Kader) | fertig |
 
 Offene Punkte:
-- Live-Modus (minütliches Nachladen, geschätzte Spielminute in `src/lib/match.ts`) ist noch nie in einem echten Spiel getestet worden.
+- Live-Modus (minütliches Nachladen, geschätzte Spielminute in `src/lib/match.ts`) ist noch nie in einem echten Spiel getestet worden. Marcel wollte nach dem Bremen-Spiel (18.12.2026) Rückmeldung geben – noch offen.
 - Kader in `src/data/kader.json` muss bei Transfers von Hand gepflegt werden (Quellen: DFB-Datencenter, Wikipedia). Die Kadernamen dienen auch dem Bayern-Filter der News.
 - GitHub schaltet den Zeitplan der Action nach 60 Tagen ohne Aktivität im Repo ab; dann unter Actions wieder einschalten.
 
@@ -43,6 +44,22 @@ Offene Punkte:
 - Stil: Kacheln (`.tile`) mit Rahmen statt Schatten, Überschriften normal geschrieben (keine Großbuchstaben-Labels), Platzhalterzeilen (`Skeleton`) statt Spinner, Container-Queries für schmale Kacheln.
 - Navigation: Start, Saison, Kader, News. Hinweis „inoffizielle Fanseite“ im Footer, kein Vereinswappen als App-Logo.
 - Entwürfe A–D liegen in `design/varianten.html`.
+
+## Seitenstruktur „Variante C“ (seit Version 0.6.0 in der App)
+
+Marcel fand Start, Saison und Kader unruhig (Kacheln nicht symmetrisch). Entwurf mit drei Vorschlägen A/B/C in `design/struktur.html` + `design/struktur.js` (nicht eingecheckt). Ansehen über den laufenden Dev-Server: http://localhost:5173/design/struktur.html (Variante C ist voreingestellt; oben Seite und PC/Handy wählbar). Der Entwurf nutzt echte Daten und die echten Module aus `src/`, OpenLigaDB-Antworten werden 30 Min. im localStorage zwischengespeichert (sonst HTTP 429).
+
+Marcel hat **Variante C** gewählt (Raster `.lay` mit `--cols`, Container-Abfragen auf `.page` ab 760 px). Inhalt:
+- Raster mit gleich breiten Spalten (`--cols`), Kacheln einer Reihe gleich hoch, „Mehr“-Knöpfe unten bündig.
+- **Start:** Bühne (nächstes Spiel mit Countdown links, rechts „Letztes Spiel“ in einer Zeile: Datum/Wettbewerb auf einer Höhe mit Teams und Ergebnis, kein doppeltes S/U/N-Kürzel, darunter Form) + drei Kacheln: Tabelle (Platz 1–5, Bayern ersetzt sonst die letzte Zeile), Termine (einzeilig: Datum, „gegen/bei“ Gegner, Wettbewerb), Neueste Meldungen.
+- **Saison:** Wettbewerbsauswahl oben (Bundesliga, DFB-Pokal, Champions League, Supercup; je mit Kurzstand wie „Platz 4“, „im Viertelfinale“). Darunter wechseln mit: „Auf einen Blick“ (Kennzahlen), Spiele (Ausschnitt: letzte Ergebnisse + nächste Spiele) und rechts Bundesliga-Tabelle / CL-Ligaphase (`getbltable/ucl/{saison}`, Plätze 1–8, „…“, Bayern ±2, Zonen 1–8 Achtelfinale, 9–24 Playoffs, ab 25 raus) / beim Pokal statt Tabelle ein „Pokalweg“ über die ganze Breite (Runden als Zeitleiste). Pokal-„Tabelle“ von OpenLigaDB ist sinnlos.
+- **Kader:** Positionsfarben (Tor `#b48cff`, Abwehr `#4d9fff`, Mittelfeld `#2ec4a0`, Sturm `#ff8f3f`; Linie oben an der Kachel, Rückennummer, Legende). Torschützen mit Gold `#e9c25c` / Silber `#cdd3da` / Bronze `#cf8a56`; Plätze nach Toranzahl gruppiert, Gleichstand in einer Medaille („4 Spieler gleichauf“), Rest mit Rang und Positionspunkt. Vier Positionsspalten mit kompakten Karten (Vorname klein, Nachname fett), Nachwuchs volle Breite.
+
+Abweichungen vom Entwurf auf Marcels Wunsch (so veröffentlicht in 0.6.0):
+- Saison: Ohne gewählten Wettbewerb nur die Kachel „Anstehende Spiele“ (alle Wettbewerbe, keine Tabelle). Auswahl steht in der Adresse (`#/saison?w=bl1`), erneutes Antippen bzw. das × hebt sie auf.
+- Kader: Auf jeder Medaille nur der erste Torschütze, Hinweis „und 3 weitere mit 5 Toren“. Zuerst nur Plätze 1–3; „Alle N Torschützen anzeigen“ zeigt die übrigen untereinander (geteilter Rang, Positionsfarbe).
+- Spielzeilen (`MatchRow`): auch auf dem Handy einzeilig, Datum und Wettbewerb links auf einer Höhe mit der Paarung; lange Vereinsnamen werden dort zweizeilig statt abgeschnitten (Umbruch nach „/“ erlaubt).
+Code: `src/components/Tile.tsx`, `src/lib/season.ts` (Kennzahlen, Pokalweg, Status), `src/lib/table.ts` (Zonen BL/CL), `useUclTable()`.
 
 ## Arbeitsweise auf diesem PC (Windows)
 

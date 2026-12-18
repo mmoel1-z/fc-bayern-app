@@ -1,127 +1,183 @@
-import { useMemo, useState } from 'react'
-import { useBayernMatches, useTable } from '../api/hooks'
-import { COMPETITIONS, competitionOf, currentSeason } from '../api/openligadb'
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { useBayernMatches, useTable, useUclTable } from '../api/hooks'
+import { useNow } from '../api/useData'
+import { COMPETITIONS, currentSeason, type Match, type TableRow } from '../api/openligadb'
+import Crest from '../components/Crest'
 import LeagueTable, { TableLegend } from '../components/LeagueTable'
 import MatchRow from '../components/MatchRow'
 import { ErrorBox, Skeleton } from '../components/Status'
-import { isLive } from '../lib/match'
+import Tile from '../components/Tile'
+import { uclZone } from '../lib/table'
+import { dayLabel, formatTime, isLive, kickoff, opponent, outcome, shortDate, teamLabel } from '../lib/match'
+import {
+  cupPath,
+  bayernIndex,
+  bayernScore,
+  compId,
+  compStatus,
+  matchesOf,
+  record,
+  vs,
+  windowed,
+} from '../lib/season'
 
-type View = 'kommend' | 'ergebnisse'
-
-const PREVIEW_MATCHES = 5
+const PREVIEW_MATCHES = 8
 const PREVIEW_TABLE = 8
 
-function Spiele() {
-  const { data, error, loading, reload } = useBayernMatches()
-  const [view, setView] = useState<View>('kommend')
-  const [comp, setComp] = useState('alle')
-  const [all, setAll] = useState(false)
+type Comp = { id: string; name: string }
+type Stat = { value: ReactNode; label: string; cls?: string }
 
-  const comps = useMemo(() => {
-    const set = new Set((data ?? []).map((m) => m.leagueShortcut))
-    return COMPETITIONS.filter((c) => set.has(c.shortcut)).concat(
-      [...set].filter((s) => !COMPETITIONS.some((c) => c.shortcut === s)).map(competitionOf),
-    )
-  }, [data])
-
-  const { upcoming, finished } = useMemo(() => {
-    const list = (data ?? []).filter((m) => comp === 'alle' || m.leagueShortcut === comp)
-    return {
-      // laufende Spiele zählen zu "Kommende", damit sie oben stehen
-      upcoming: list.filter((m) => !m.matchIsFinished),
-      finished: list.filter((m) => m.matchIsFinished).reverse(),
-    }
-  }, [data, comp])
-
-  const list = view === 'kommend' ? upcoming : finished
-  const shown = all ? list : list.slice(0, PREVIEW_MATCHES)
-
-  const switchView = (v: View) => {
-    setView(v)
-    setAll(false)
-  }
-
+/** Auswahl oben; ein zweiter Klick auf den gewählten Wettbewerb hebt die Auswahl auf. */
+function CompSelect({ comps, selected, status, onSelect }: {
+  comps: Comp[]
+  selected: string | undefined
+  status: (id: string) => string
+  onSelect: (id: string | undefined) => void
+}) {
   return (
-    <section className="tile" aria-labelledby="t-spiele">
-      <div className="tile__head">
-        <h2 className="tile__title" id="t-spiele">
-          Spiele
-        </h2>
-        <div className="seg" role="tablist" aria-label="Ansicht">
-          <button type="button" role="tab" aria-selected={view === 'kommend'} onClick={() => switchView('kommend')}>
-            Kommende
+    <div className="compsel" style={{ '--n': comps.length } as CSSProperties} aria-label="Wettbewerb">
+      {comps.map((c) => {
+        const on = c.id === selected
+        return (
+          <button
+            key={c.id}
+            type="button"
+            aria-pressed={on}
+            title={on ? 'Auswahl aufheben' : undefined}
+            onClick={() => onSelect(on ? undefined : c.id)}
+          >
+            <span className="compsel__name">{c.name}</span>
+            <span className="compsel__status">{status(c.id)}</span>
+            {on && (
+              <span className="compsel__clear" aria-hidden="true">
+                ×
+              </span>
+            )}
           </button>
-          <button type="button" role="tab" aria-selected={view === 'ergebnisse'} onClick={() => switchView('ergebnisse')}>
-            Ergebnisse
-          </button>
-        </div>
-      </div>
+        )
+      })}
+    </div>
+  )
+}
 
-      {all && comps.length > 1 && (
-        <div className="chips" aria-label="Wettbewerb">
-          <button type="button" className="chip" aria-pressed={comp === 'alle'} onClick={() => setComp('alle')}>
-            Alle
-          </button>
-          {comps.map((c) => (
-            <button key={c.shortcut} type="button" className="chip" aria-pressed={comp === c.shortcut} onClick={() => setComp(c.shortcut)}>
-              {c.name}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {loading && !data && <Skeleton rows={PREVIEW_MATCHES} label="Lade Spiele" />}
-      {error && !data && <ErrorBox error={error} onRetry={reload} />}
-
-      {data && shown.length === 0 && (
-        <p className="empty">{view === 'kommend' ? 'Keine weiteren Spiele angesetzt.' : 'Noch keine Ergebnisse in dieser Saison.'}</p>
-      )}
-
-      {shown.length > 0 && (
+/** Ohne Auswahl: alle anstehenden Spiele aus allen Wettbewerben */
+function Upcoming({ matches }: { matches: Match[] }) {
+  const list = matches.filter((m) => !m.matchIsFinished)
+  return (
+    <Tile title="Anstehende Spiele" sub={`alle Wettbewerbe, ${list.length} ${list.length === 1 ? 'Spiel' : 'Spiele'}`}>
+      {list.length === 0 ? (
+        <p className="empty">Keine weiteren Spiele angesetzt.</p>
+      ) : (
         <ul className="rows">
-          {shown.map((m) => (
+          {list.map((m) => (
             <MatchRow key={m.matchID} match={m} />
           ))}
         </ul>
       )}
-
-      {data && list.length > PREVIEW_MATCHES && (
-        <button
-          type="button"
-          className="more"
-          onClick={() => {
-            setAll((a) => !a)
-            if (all) setComp('alle')
-          }}
-        >
-          {all ? 'Weniger anzeigen' : `Alle ${list.length} ${view === 'kommend' ? 'kommenden Spiele' : 'Ergebnisse'} anzeigen`}
-        </button>
-      )}
-      {data && view === 'ergebnisse' && <p className="hint">Ergebnis antippen für Torschützen und Stadion.</p>}
-    </section>
+    </Tile>
   )
 }
 
-function Tabelle() {
-  const matches = useBayernMatches()
-  const live = matches.data?.filter((m) => isLive(m))
+function stats(id: string, list: Match[], now: number, bl?: TableRow[], ucl?: TableRow[]): Stat[] {
+  const rec = record(list)
+  const open = list.find((m) => !m.matchIsFinished)
+  const next: Stat = {
+    value: open ? (
+      <>
+        {dayLabel(kickoff(open), now)} {formatTime(kickoff(open))}
+        <br />
+        {vs(open)}
+      </>
+    ) : (
+      '–'
+    ),
+    label: 'Nächstes Spiel',
+    cls: 'stat--next',
+  }
+  const bilanz = (w: number, d: number, l: number): Stat => ({ value: `${w}-${d}-${l}`, label: 'Siege, Remis, Niederlagen' })
+  const table = id === 'bl1' ? bl : id === 'ucl' ? ucl : undefined
+  const idx = bayernIndex(table)
+  if (table && idx >= 0) {
+    const t = table[idx]
+    return [
+      { value: `${idx + 1}.`, label: id === 'ucl' ? 'Platz in der Ligaphase' : 'Platz' },
+      { value: t.points, label: 'Punkte' },
+      { value: `${t.goals}:${t.opponentGoals}`, label: 'Tore' },
+      bilanz(t.won, t.draw, t.lost),
+      next,
+    ]
+  }
+  if (id === 'blsupercup') {
+    const m = list.at(-1)
+    if (m?.matchIsFinished) {
+      return [
+        { value: outcome(m) === 'S' ? 'Sieger' : 'Finalist', label: 'Titel', cls: 'stat--word' },
+        { value: bayernScore(m), label: 'Ergebnis' },
+        { value: teamLabel(opponent(m)), label: 'Gegner', cls: 'stat--word' },
+        { value: shortDate(kickoff(m)), label: 'Finale' },
+      ]
+    }
+  }
+  const lastM = list.filter((m) => m.matchIsFinished).at(-1)
+  const out = id === 'dfb' && lastM && outcome(lastM) === 'N'
+  const round = open?.group?.groupName ?? (out ? 'ausgeschieden' : rec.n ? 'beendet' : '–')
+  return [
+    { value: round, label: open ? 'Nächste Runde' : 'Stand', cls: 'stat--word' },
+    { value: rec.n, label: 'Spiele' },
+    { value: `${rec.gf}:${rec.ga}`, label: 'Tore' },
+    bilanz(rec.w, rec.d, rec.l),
+    next,
+  ]
+}
+
+function Overview({ comp, list, now, bl, ucl }: { comp: Comp; list: Match[]; now: number; bl?: TableRow[]; ucl?: TableRow[] }) {
+  const items = stats(comp.id, list, now, bl, ucl)
+  return (
+    <Tile title="Auf einen Blick" sub={comp.name} className="full">
+      <div className="stats" style={{ '--n': items.length } as CSSProperties}>
+        {items.map((s) => (
+          <div key={s.label} className={`stat ${s.cls ?? ''}`.trim()}>
+            <b>{s.value}</b>
+            <span>{s.label}</span>
+          </div>
+        ))}
+      </div>
+    </Tile>
+  )
+}
+
+/** Spiele eines Wettbewerbs: zuerst ein Ausschnitt (letzte Ergebnisse und nächste Spiele) */
+function CompMatches({ list }: { list: Match[] }) {
+  const [all, setAll] = useState(false)
+  const preview = windowed(list, PREVIEW_MATCHES)
+  const shown = all ? list : preview
+  const cut = list.length > preview.length
+  return (
+    <Tile title="Spiele" sub={cut && !all ? `${preview.length} von ${list.length}, zuletzt und als Nächstes` : `alle ${list.length}`}>
+      <ul className="rows">
+        {shown.map((m) => (
+          <MatchRow key={m.matchID} match={m} />
+        ))}
+      </ul>
+      {cut && (
+        <button type="button" className="more" onClick={() => setAll((a) => !a)}>
+          {all ? 'Weniger anzeigen' : `Alle ${list.length} Spiele anzeigen`}
+        </button>
+      )}
+    </Tile>
+  )
+}
+
+function BundesligaTable({ live }: { live: Match[] }) {
   const { data, error, loading, reload } = useTable(live)
   const [all, setAll] = useState(false)
-  const played = data ? Math.max(...data.map((r) => r.matches)) : 0
-
+  const played = data?.length ? Math.max(...data.map((r) => r.matches)) : 0
   return (
-    <section className="tile tile--table" aria-labelledby="t-tabelle">
-      <div className="tile__head">
-        <h2 className="tile__title" id="t-tabelle">
-          Tabelle
-        </h2>
-        {data && <span className="tile__sub">Bundesliga, {played} Spieltage</span>}
-      </div>
-
-      {live && live.length > 0 && <p className="hint hint--live">Bayern spielt gerade, die Tabelle aktualisiert sich jede Minute.</p>}
+    <Tile title="Tabelle" sub={data ? `Bundesliga, ${played} Spieltage` : undefined} className="tile--table">
+      {live.length > 0 && <p className="hint hint--live">Bayern spielt gerade, die Tabelle aktualisiert sich jede Minute.</p>}
       {loading && !data && <Skeleton rows={PREVIEW_TABLE} label="Lade Tabelle" />}
       {error && !data && <ErrorBox error={error} onRetry={reload} />}
-
       {data && (
         <>
           <LeagueTable rows={data} limit={all ? undefined : PREVIEW_TABLE} />
@@ -131,24 +187,116 @@ function Tabelle() {
           </button>
         </>
       )}
-    </section>
+    </Tile>
+  )
+}
+
+/** Ligaphase: Plätze 1–8, dann Bayern mit zwei Plätzen davor und danach */
+function UclTable({ rows }: { rows: TableRow[] }) {
+  const [all, setAll] = useState(false)
+  const idx = bayernIndex(rows)
+  const top = [...Array(Math.min(8, rows.length)).keys()]
+  const around = [idx - 2, idx - 1, idx, idx + 1, idx + 2].filter((i) => i >= 8 && i < rows.length)
+  const indices = around.length && around[0] > 8 ? [...top, null, ...around] : [...top, ...around]
+  return (
+    <Tile title="Tabelle" sub={`Ligaphase, ${rows.length} Teams`} className="tile--table">
+      <LeagueTable rows={rows} indices={all ? undefined : indices} zoneOf={uclZone} />
+      <TableLegend kind="ucl" />
+      <button type="button" className="more" onClick={() => setAll((a) => !a)}>
+        {all ? 'Weniger anzeigen' : 'Ganze Tabelle anzeigen'}
+      </button>
+    </Tile>
+  )
+}
+
+/** DFB-Pokal: alle Runden als Zeitleiste, statt einer (sinnlosen) Tabelle */
+function CupPath({ list }: { list: Match[] }) {
+  return (
+    <Tile title="Pokalweg" sub="DFB-Pokal">
+      <ol className="path">
+        {cupPath(list).map(({ round, state, match: m }) => (
+          <li key={round} className={`path__step path__step--${state}`}>
+            <span className="path__dot" aria-hidden="true" />
+            <span className="path__round">{round}</span>
+            <span className="path__detail">
+              {m ? (
+                <>
+                  <Crest url={opponent(m).teamIconUrl} name={opponent(m).teamName} size={22} />
+                  <span className="path__vs">{vs(m)}</span>
+                  {m.matchIsFinished ? (
+                    <b className="path__score">{bayernScore(m)}</b>
+                  ) : (
+                    <span className="path__when">
+                      {shortDate(kickoff(m))}, {formatTime(kickoff(m))}
+                    </span>
+                  )}
+                </>
+              ) : (
+                state === 'future' &&<span className="path__vs">{round === 'Endspiel' ? 'in Berlin' : 'noch offen'}</span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </Tile>
   )
 }
 
 export default function Saison() {
   const season = currentSeason()
+  const now = useNow()
+  const { data, error, loading, reload } = useBayernMatches()
+  const live = useMemo(() => (data ?? []).filter((m) => isLive(m, now)), [data, now])
+  const bl = useTable(live)
+  const ucl = useUclTable()
+  const [params, setParams] = useSearchParams()
+
+  const comps = useMemo<Comp[]>(
+    () => COMPETITIONS.map((c) => ({ id: compId(c.shortcut), name: c.name })).filter((c) => matchesOf(data ?? [], c.id).length > 0),
+    [data],
+  )
+  const comp = comps.find((c) => c.id === params.get('w'))
+  const list = comp ? matchesOf(data ?? [], comp.id) : []
+  const hasUclTable = bayernIndex(ucl.data) >= 0
+
+  const right =
+    comp?.id === 'bl1' ? <BundesligaTable live={live} /> : comp?.id === 'ucl' && hasUclTable ? <UclTable rows={ucl.data!} /> : null
+
   return (
     <section className="page">
       <header className="page__head">
         <h1 className="page__title">Saison</h1>
         <p className="page__sub">
-          {season}/{String(season + 1).slice(2)} mit Bundesliga, DFB-Pokal und Champions League
+          {season}/{String(season + 1).slice(2)}
+          {comps.length > 0 && `, ${comps.length} Wettbewerbe`}
         </p>
       </header>
-      <div className="split">
-        <Spiele />
-        <Tabelle />
-      </div>
+
+      {loading && !data && <Skeleton rows={6} label="Lade Spiele" />}
+      {error && !data && <ErrorBox error={error} onRetry={reload} />}
+
+      {data && (
+        <>
+          <CompSelect
+            comps={comps}
+            selected={comp?.id}
+            status={(id) => compStatus(id, matchesOf(data, id), bl.data, ucl.data)}
+            onSelect={(id) => setParams(id ? { w: id } : {}, { replace: true })}
+          />
+          {comp ? (
+            <div key={comp.id} className="lay" style={{ '--cols': right ? 2 : 1 } as CSSProperties}>
+              <Overview comp={comp} list={list} now={now} bl={bl.data} ucl={ucl.data} />
+              {comp.id === 'dfb' ? <CupPath list={list} /> : <CompMatches list={list} />}
+              {right}
+            </div>
+          ) : (
+            <>
+              <p className="hint">Wettbewerb antippen für Kennzahlen, Ergebnisse und Tabelle.</p>
+              <Upcoming matches={data} />
+            </>
+          )}
+        </>
+      )}
     </section>
   )
 }

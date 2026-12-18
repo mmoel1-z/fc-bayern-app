@@ -1,4 +1,4 @@
-import { fetchBayernMatches, fetchTable, currentSeason, type Match } from './openligadb'
+import { fetchBayernMatches, fetchTable, fetchUclTable, currentSeason, type Match } from './openligadb'
 import { useData } from './useData'
 import { isLive } from '../lib/match'
 
@@ -15,4 +15,10 @@ export function useBayernMatches() {
 export function useTable(liveMatches?: Match[]) {
   const season = currentSeason()
   return useData(`table-${season}`, () => fetchTable(season), () => liveRefresh(liveMatches))
+}
+
+/** Tabelle der Champions-League-Ligaphase. */
+export function useUclTable() {
+  const season = currentSeason()
+  return useData(`table-ucl-${season}`, () => fetchUclTable(season))
 }

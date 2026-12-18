@@ -14,6 +14,8 @@ Nicht verbunden mit der FC Bayern München AG.
 
 Variante D: Farben Grafit `#17191d`, Silber `#c9ced5`, Rot `#e3062c`; Schriften Unbounded (Überschriften, Zahlen) und Manrope (Text), lokal eingebunden über Fontsource. Die Entwürfe liegen in `design/varianten.html`.
 
+Seitenstruktur „Variante C“: oben eine breite Kachel mit dem Wichtigsten, darunter gleich große Kacheln, deren „Mehr“-Knöpfe unten bündig stehen. Saison mit Wettbewerbsauswahl (ohne Auswahl nur die anstehenden Spiele), Kader mit Positionsfarben und Gold/Silber/Bronze für die Torschützen.
+
 ## Lokal starten
 
 ```powershell
@@ -31,3 +33,4 @@ npm run dev
 | 2b | Neues Design (Variante D), Seite „Saison“ mit Spielen und Tabelle | fertig |
 | 3 | Kader & Spielerprofile (`src/data/kader.json`), Torschützen aus OpenLigaDB | fertig |
 | 4 | News per GitHub Action (`news.json`) mit Paywall-Angabe | fertig |
+| 5 | Neue Seitenstruktur (Variante C): Start, Saison mit Wettbewerbsauswahl, Kader mit Positionsfarben (v0.6.0) | fertig |

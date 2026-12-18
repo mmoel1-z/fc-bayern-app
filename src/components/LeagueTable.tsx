@@ -1,32 +1,24 @@
 import { BAYERN_ID, type TableRow } from '../api/openligadb'
 import Crest from './Crest'
-
-/** Markierung der Tabellenplätze (übliche Verteilung, kann je Saison abweichen). */
-function zone(rank: number, total: number): string | undefined {
-  if (rank <= 4) return 'cl'
-  if (rank <= 6) return 'europa'
-  if (rank === total - 2) return 'rel'
-  if (rank > total - 2) return 'abs'
-  return undefined
-}
+import { blZone, type ZoneOf } from '../lib/table'
 
 type Props = {
   rows: TableRow[]
-  /** Nur die ersten Plätze zeigen; der FC Bayern ist immer dabei. */
+  /** Nur die ersten Plätze zeigen; der FC Bayern ersetzt sonst die letzte Zeile. */
   limit?: number
-  /** Nur einen Ausschnitt zeigen: [von, bis) als Index. */
-  window?: [number, number]
+  /** Nur diese Zeilen zeigen (Index); null steht für eine Lücke („…“). */
+  indices?: (number | null)[]
+  zoneOf?: ZoneOf
 }
 
-export default function LeagueTable({ rows, limit, window }: Props) {
-  const ranked = rows.map((row, i) => ({ row, rank: i + 1 }))
-  let shown = ranked
-  if (window) {
-    shown = ranked.slice(window[0], window[1])
+export default function LeagueTable({ rows, limit, indices, zoneOf = blZone }: Props) {
+  let shown: (number | null)[] = rows.map((_, i) => i)
+  if (indices) {
+    shown = indices
   } else if (limit && limit < rows.length) {
-    shown = ranked.slice(0, limit)
-    const bayern = ranked.find((r) => r.row.teamInfoId === BAYERN_ID)
-    if (bayern && bayern.rank > limit) shown = [...ranked.slice(0, limit - 1), bayern]
+    shown = shown.slice(0, limit)
+    const bayern = rows.findIndex((r) => r.teamInfoId === BAYERN_ID)
+    if (bayern >= limit) shown = [...shown.slice(0, limit - 1), bayern]
   }
 
   return (
@@ -45,8 +37,17 @@ export default function LeagueTable({ rows, limit, window }: Props) {
         </tr>
       </thead>
       <tbody>
-        {shown.map(({ row, rank }) => {
-          const z = zone(rank, rows.length)
+        {shown.map((i, n) => {
+          if (i === null) {
+            return (
+              <tr key={`gap-${n}`} className="gap">
+                <td colSpan={7}>…</td>
+              </tr>
+            )
+          }
+          const row = rows[i]
+          const rank = i + 1
+          const z = zoneOf(rank, rows.length)
           const bayern = row.teamInfoId === BAYERN_ID
           return (
             <tr key={row.teamInfoId} className={`${z ? `zone--${z}` : ''}${bayern ? ' is-fcb' : ''}`}>
@@ -74,25 +75,29 @@ export default function LeagueTable({ rows, limit, window }: Props) {
   )
 }
 
-export function TableLegend() {
+const LEGENDS = {
+  bl: [
+    ['cl', 'Champions League'],
+    ['europa', 'Europa/Conference League'],
+    ['rel', 'Relegation'],
+    ['abs', 'Abstieg'],
+  ],
+  ucl: [
+    ['cl', '1–8: Achtelfinale'],
+    ['europa', '9–24: Playoffs'],
+    ['abs', 'ab 25: ausgeschieden'],
+  ],
+}
+
+export function TableLegend({ kind = 'bl' }: { kind?: keyof typeof LEGENDS }) {
   return (
     <ul className="legend">
-      <li>
-        <span className="legend__bar zone--cl" aria-hidden="true" />
-        Champions League
-      </li>
-      <li>
-        <span className="legend__bar zone--europa" aria-hidden="true" />
-        Europa/Conference League
-      </li>
-      <li>
-        <span className="legend__bar zone--rel" aria-hidden="true" />
-        Relegation
-      </li>
-      <li>
-        <span className="legend__bar zone--abs" aria-hidden="true" />
-        Abstieg
-      </li>
+      {LEGENDS[kind].map(([zone, label]) => (
+        <li key={zone}>
+          <span className={`legend__bar zone--${zone}`} aria-hidden="true" />
+          {label}
+        </li>
+      ))}
     </ul>
   )
 }

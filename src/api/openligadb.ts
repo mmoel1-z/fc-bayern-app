@@ -119,3 +119,9 @@ export async function fetchBayernMatches(season = currentSeason()): Promise<Matc
 export function fetchTable(season = currentSeason()): Promise<TableRow[]> {
   return getJson<TableRow[]>(`/getbltable/bl1/${season}`)
 }
+
+/** Champions League, Ligaphase (36 Teams). Leer, solange die OpenLigaDB keine Tabelle führt. */
+export async function fetchUclTable(season = currentSeason()): Promise<TableRow[]> {
+  const rows = await getJson<TableRow[]>(`/getbltable/ucl/${season}`)
+  return Array.isArray(rows) ? rows : []
+}
