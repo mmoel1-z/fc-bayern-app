@@ -21,6 +21,6 @@ npm run dev
 | Phase | Inhalt | Stand |
 |---|---|---|
 | 1 | Grundgerüst, Navigation, Deployment | fertig |
-| 2 | Spiele, Ergebnisse, Tabelle (OpenLigaDB) | offen |
+| 2 | Spiele, Ergebnisse, Tabelle (OpenLigaDB) | fertig |
 | 3 | Kader & Spielerprofile (`kader.json`) | offen |
 | 4 | News per GitHub Action (`news.json`) | offen |
