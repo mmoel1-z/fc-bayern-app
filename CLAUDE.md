@@ -18,7 +18,7 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Mar
 | 5c | App-Symbol + Home-Bildschirm (v0.6.2) | fertig, auf dem iPhone bestätigt |
 | 5d | Live-Ansicht: Tabelle lädt mit (v0.6.3), Torschützen (v0.6.4) | fertig |
 | 5e | Feinschliff „Paket A“ aus der Frontend-Bewertung (v0.6.5) | fertig |
-| 5f | Statusleiste wie bei der Bücher App (v0.6.6) | fertig, Rückmeldung vom iPhone offen |
+| 5f | Statusleiste wie bei der Bücher App (v0.6.6) | fertig, auf dem iPhone bestätigt |
 
 Offene Punkte:
 - Live-Modus (minütliches Nachladen, geschätzte Spielminute in `src/lib/match.ts`): Spielstand und Spielminute hat Marcel beim Bremen-Spiel am 18.12.2026 auf dem iPhone bestätigt. Seit 0.6.3 lädt auch die Tabelle auf der Startseite jede Minute mit (am laufenden Spiel geprüft).
@@ -90,7 +90,7 @@ Paket A (umgesetzt):
 - „Saison“: laufendes Spiel in eigener Kachel „Läuft gerade“, in den Kennzahlen und im Pokalweg mit Spielstand aus Bayern-Sicht. Nur mit simulierten Spielen geprüft.
 - S/U/N-Kreise mit dunkler Schrift (`--on-result`), Kleinsttexte 12 px.
 - Kopfzeile deckend ohne `backdrop-filter`. Gegen die Unschärfe unter der iOS-Statusleiste hat das nicht geholfen (Screenshot vom 18.12.2026: unscharfer Streifen bis etwa 30 Punkte unter der Statusleiste).
-- 0.6.6: `black-translucent` entfernt, damit die App wie die Bücher App erst unter der Statusleiste beginnt. Wirkt nur nach Entfernen und neuem Hinzufügen auf dem Homescreen. Rückmeldung offen; hilft es nicht: Logo und Schriftzug etwa 17 Punkte tiefer setzen.
+- 0.6.6: `black-translucent` entfernt, damit die App wie die Bücher App erst unter der Statusleiste beginnt. Wirkt nur nach Entfernen und neuem Hinzufügen auf dem Homescreen. Am 18.12.2026 von Marcel auf dem iPhone bestätigt (Kopfzeile scharf, Statusleiste dunkel). `black-translucent` nicht wieder einbauen.
 
 Vorgeschlagen, noch nicht freigegeben (8, 9 und 11 erst als Entwurf zeigen):
 - Paket B: 7 Pfeil an aufklappbaren Spielen, 8 Kader auf dem Handy zweispaltig, 9 „Auf einen Blick“ als schmale Leiste.
