@@ -5,7 +5,7 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Mar
 - Live: https://mmoel1-z.github.io/fc-bayern-app/
 - Repo: https://github.com/mmoel1-z/fc-bayern-app (öffentlich, Branch `main`, jeder Push deployt automatisch über `.github/workflows/deploy.yml`)
 
-## Stand (18.12.2026, Version 0.6.3)
+## Stand (18.12.2026, Version 0.6.4)
 
 | Phase | Inhalt | Stand |
 |---|---|---|
@@ -16,6 +16,7 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Mar
 | 4 | News-Feed per GitHub Action, Paywall-Angabe pro Artikel | fertig |
 | 5 | Neue Seitenstruktur Variante C (Start, Saison, Kader) | fertig |
 | 5c | App-Symbol + Home-Bildschirm (v0.6.2) | fertig, auf dem iPhone bestätigt |
+| 5d | Live-Ansicht: Tabelle lädt mit (v0.6.3), Torschützen (v0.6.4) | fertig |
 
 Offene Punkte:
 - Live-Modus (minütliches Nachladen, geschätzte Spielminute in `src/lib/match.ts`): Spielstand und Spielminute hat Marcel beim Bremen-Spiel am 18.12.2026 auf dem iPhone bestätigt. Seit 0.6.3 lädt auch die Tabelle auf der Startseite jede Minute mit (am laufenden Spiel geprüft).
@@ -52,6 +53,7 @@ Offene Punkte:
 - Kein Backend. Appwrite wird bewusst nicht genutzt: Free-Plan erlaubt nur 2 Projekte, beide belegt (Kaffee App, Bücher App).
 - Daten: OpenLigaDB (`src/api/openligadb.ts`), FC Bayern = Team-ID 40. Wettbewerbe: `bl1`, `dfb`, `ucl`, `BLSupercup` (nicht `ucl2026`, das ist eine leere Doppel-Liga).
 - `src/api/useData.ts`: Laden mit Zwischenspeicher (5 Min.) und optionalem Nachladen; `useNow()` für Zeitabhängiges im Render.
+- Torschützen in der Live-Ansicht (Start): `matchScorers()` in `src/lib/kader.ts`, Anzeige `LiveScorers` in `Start.tsx`. Nur Nachnamen, mehrere Tore in einem Eintrag, (E) = Elfmeter, (ET) = Eigentor (steht beim Team, für das es zählt), fehlt der Name noch: „Tor“. Im Kader wird nur bei Bayern-Schützen gesucht. Tore trägt die OpenLigaDB von Hand ein, sie kommen teils einige Minuten verspätet (18.12.2026: rund 5 Min.).
 - `src/lib/kader.ts`: ordnet OpenLigaDB-Torschützen („M. Olise“) Kaderspielern zu; welches Team getroffen hat, wird am Spielstand abgelesen, nicht an `scoringTeamId`.
 
 ## Design (Variante D, von Marcel gewählt)

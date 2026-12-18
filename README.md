@@ -36,3 +36,4 @@ npm run dev
 | 5 | Neue Seitenstruktur (Variante C): Start, Saison mit Wettbewerbsauswahl, Kader mit Positionsfarben (v0.6.0) | fertig |
 | 5b | Sicherheits-Check: News-Links geprüft, Abruf-Limits, Content Security Policy, Fehlerseite statt leerer App (v0.6.1) | fertig |
 | 5c | App-Symbol und Home-Bildschirm (Vollbild ohne Safari-Leisten, Symbole aus `scripts/app-symbole.ps1`) (v0.6.2) | fertig |
+| 5d | Live-Ansicht: Tabelle lädt mit (v0.6.3), Torschützen unter den Wappen (v0.6.4) | fertig |

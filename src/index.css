@@ -896,6 +896,35 @@ button {
   color: var(--text);
 }
 
+/* Torschützen im laufenden Spiel: zweite Zeile im Raster der Teams, mittig unter dem Wappen.
+   Der negative Rand gibt langen Namen auf dem Handy etwas mehr Platz. */
+.scored {
+  grid-column: 1;
+  align-self: start;
+  list-style: none;
+  margin: 4px -12px 0;
+  padding: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.scored + .scored {
+  grid-column: 3;
+}
+
+/* Minute und Kürzel (E = Elfmeter, ET = Eigentor) bleiben zusammen */
+.scored span {
+  white-space: nowrap;
+}
+
+.scored b {
+  font-weight: 600;
+  color: var(--text);
+}
+
 .hero__place {
   text-align: center;
   font-size: 0.85rem;

@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { Fragment, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { useBayernMatches, useTable } from '../api/hooks'
 import { useNews } from '../api/news'
@@ -24,11 +24,42 @@ import {
   shortDate,
   teamLabel,
 } from '../lib/match'
+import { matchScorers, type MatchScorer } from '../lib/kader'
 import { bayernIndex } from '../lib/season'
 
 const WORD = { S: 'Sieg', U: 'Unentschieden', N: 'Niederlage' } as const
 const FIXTURES = 4
 const TEASER = 3
+
+/** Torschützen des laufenden Spiels, je Team unter dem Wappen */
+function LiveScorers({ match }: { match: Match }) {
+  const { team1, team2 } = matchScorers(match)
+  if (team1.length + team2.length === 0) return null
+  const list = (scorers: MatchScorer[], team: Match['team1']) => (
+    <ul className="scored" aria-label={`Tore ${teamLabel(team)}`}>
+      {scorers.map((s) => (
+        <li key={s.key}>
+          <b>{s.name}</b>
+          {s.goals.map((g, i) => (
+            <Fragment key={g.id}>
+              {' '}
+              <span>
+                {g.text}
+                {i < s.goals.length - 1 && ','}
+              </span>
+            </Fragment>
+          ))}
+        </li>
+      ))}
+    </ul>
+  )
+  return (
+    <>
+      {list(team1, match.team1)}
+      {list(team2, match.team2)}
+    </>
+  )
+}
 
 /** Nächstes (oder laufendes) Spiel mit Countdown */
 function NextMatch({ match, now, onKickoff }: { match: Match; now: number; onKickoff: () => void }) {
@@ -61,6 +92,7 @@ function NextMatch({ match, now, onKickoff }: { match: Match; now: number; onKic
         {team(match.team1)}
         <div className="hero__mid">{live && s ? `${s.home}:${s.away}` : 'vs'}</div>
         {team(match.team2)}
+        {live && <LiveScorers match={match} />}
       </div>
       {!live && <Countdown to={date} onDone={onKickoff} />}
     </div>

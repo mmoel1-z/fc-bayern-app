@@ -114,6 +114,43 @@ export function bayernGoals(matches: Match[]): BayernGoal[] {
   return out
 }
 
+export type MatchScorer = { key: string; name: string; goals: { id: number; text: string }[] }
+
+/** Nachname für schmale Anzeigen: "M. Olise" -> "Olise", "Luis Díaz" -> "Díaz". Bei Kim Min-jae steht der Nachname vorn. */
+function surname(name: string): string {
+  const n = name.trim()
+  if (/^kim /i.test(n)) return 'Kim'
+  return n.replace(/^\S+\s+/, '')
+}
+
+/**
+ * Torschützen eines Spiels, getrennt nach dem Team, für das das Tor zählt
+ * (Eigentore stehen also beim Gegner des Schützen). Mehrere Tore eines
+ * Spielers stehen in einem Eintrag. Fehlt der Name noch, steht dort "Tor".
+ */
+export function matchScorers(m: Match): { team1: MatchScorer[]; team2: MatchScorer[] } {
+  const out = { team1: [] as MatchScorer[], team2: [] as MatchScorer[] }
+  const bayernHome = m.team1.teamId === BAYERN_ID
+  const goals = [...m.goals].sort((a, b) => a.scoreTeam1 + a.scoreTeam2 - (b.scoreTeam1 + b.scoreTeam2))
+  let prev1 = 0
+  for (const g of goals) {
+    const forTeam1 = g.scoreTeam1 > prev1
+    prev1 = g.scoreTeam1
+    // Nur Bayern-Spieler im Kader suchen, sonst träfe z. B. ein gegnerischer "Brown" Nathaniel Brown
+    const byBayern = (forTeam1 === bayernHome) !== g.isOwnGoal
+    const raw = g.goalGetterName?.trim() ?? ''
+    const name = raw ? surname((byBayern && findPlayer(raw)?.name) || raw) : 'Tor'
+    const key = raw ? `${normalize(raw)}-${g.isOwnGoal}` : String(g.goalID)
+    const note = g.isOwnGoal ? ' (ET)' : g.isPenalty ? ' (E)' : ''
+    const text = `${g.matchMinute != null ? `${g.matchMinute}'` : ''}${note}`.trim()
+    const list = forTeam1 ? out.team1 : out.team2
+    const entry = list.find((e) => e.key === key)
+    if (entry) entry.goals.push({ id: g.goalID, text })
+    else list.push({ key, name, goals: [{ id: g.goalID, text }] })
+  }
+  return out
+}
+
 export type Scorer = { name: string; player: Player | undefined; goals: number; penalties: number }
 
 export function scorerTable(goals: BayernGoal[]): Scorer[] {
