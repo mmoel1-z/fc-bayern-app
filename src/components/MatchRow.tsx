@@ -4,6 +4,7 @@ import Crest from './Crest'
 import {
   formatTime,
   halftime,
+  hasLongWord,
   isLive,
   kickoff,
   liveMinute,
@@ -31,7 +32,7 @@ export default function MatchRow({ match }: { match: Match }) {
     <span className={`row__team${home ? ' row__team--home' : ''}${t.teamId === BAYERN_ID ? ' row__team--fcb' : ''}`}>
       <Crest url={t.teamIconUrl} name={t.teamName} size={22} />
       {/* Nach „/“ darf umbrochen werden („Bodö/ Glimt“) */}
-      <span className="row__name">{teamLabel(t).replace(/\//g, '/\u200B')}</span>
+      <span className={`row__name${hasLongWord(teamLabel(t)) ? ' row__name--long' : ''}`}>{teamLabel(t).replace(/\//g, '/\u200B')}</span>
     </span>
   )
 

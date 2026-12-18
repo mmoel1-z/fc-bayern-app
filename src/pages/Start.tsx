@@ -14,6 +14,7 @@ import Tile from '../components/Tile'
 import {
   dayLabel,
   formatTime,
+  hasLongWord,
   isHome,
   isLive,
   kickoff,
@@ -142,7 +143,7 @@ function Form({ matches }: { matches: Match[] }) {
           return (
             <li key={m.matchID} className="form__item">
               <span className={`res res--${r} res--big`}>{r}</span>
-              <span className="form__label" title={`${teamLabel(m.team1)} ${s?.home}:${s?.away} ${teamLabel(m.team2)}`}>
+              <span className={`form__label${hasLongWord(teamLabel(opponent(m))) ? ' form__label--long' : ''}`} title={`${teamLabel(m.team1)} ${s?.home}:${s?.away} ${teamLabel(m.team2)}`}>
                 {teamLabel(opponent(m))}
                 <span className="visually-hidden">
                   {', '}

@@ -5,7 +5,7 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Mar
 - Live: https://mmoel1-z.github.io/fc-bayern-app/
 - Repo: https://github.com/mmoel1-z/fc-bayern-app (öffentlich, Branch `main`, jeder Push deployt automatisch über `.github/workflows/deploy.yml`)
 
-## Stand (18.12.2026, Version 0.6.4)
+## Stand (18.12.2026, Version 0.6.5)
 
 | Phase | Inhalt | Stand |
 |---|---|---|
@@ -17,6 +17,7 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Mar
 | 5 | Neue Seitenstruktur Variante C (Start, Saison, Kader) | fertig |
 | 5c | App-Symbol + Home-Bildschirm (v0.6.2) | fertig, auf dem iPhone bestätigt |
 | 5d | Live-Ansicht: Tabelle lädt mit (v0.6.3), Torschützen (v0.6.4) | fertig |
+| 5e | Feinschliff „Paket A“ aus der Frontend-Bewertung (v0.6.5) | fertig, Kopfzeile auf dem iPhone noch zu prüfen |
 
 Offene Punkte:
 - Live-Modus (minütliches Nachladen, geschätzte Spielminute in `src/lib/match.ts`): Spielstand und Spielminute hat Marcel beim Bremen-Spiel am 18.12.2026 auf dem iPhone bestätigt. Seit 0.6.3 lädt auch die Tabelle auf der Startseite jede Minute mit (am laufenden Spiel geprüft).
@@ -79,6 +80,21 @@ Abweichungen vom Entwurf auf Marcels Wunsch (so veröffentlicht in 0.6.0):
 - Kader: Auf jeder Medaille nur der erste Torschütze, Hinweis „und 3 weitere mit 5 Toren“. Zuerst nur Plätze 1–3; „Alle N Torschützen anzeigen“ zeigt die übrigen untereinander (geteilter Rang, Positionsfarbe).
 - Spielzeilen (`MatchRow`): auch auf dem Handy einzeilig, Datum und Wettbewerb links auf einer Höhe mit der Paarung; lange Vereinsnamen werden dort zweizeilig statt abgeschnitten (Umbruch nach „/“ erlaubt).
 Code: `src/components/Tile.tsx`, `src/lib/season.ts` (Kennzahlen, Pokalweg, Status), `src/lib/table.ts` (Zonen BL/CL), `useUclTable()`.
+
+## Frontend-Bewertung (18.12.2026) und Feinschliff (0.6.5)
+
+Paket A (umgesetzt):
+- Vereinsnamen: `hasLongWord()` (ab 9 Buchstaben) setzt lange Namen auf dem Handy kleiner (`.row__name--long`, Größe in `cqi`), damit nichts im Wort umbricht. Geprüft auf 375, 390 und 393 Breite.
+- `splitName()` in `src/lib/kader.ts`: Vor-/Nachname, Sonderfall Kim Min-jae (Nachname vorn).
+- „Saison“: laufendes Spiel in eigener Kachel „Läuft gerade“, in den Kennzahlen und im Pokalweg mit Spielstand aus Bayern-Sicht. Nur mit simulierten Spielen geprüft.
+- S/U/N-Kreise mit dunkler Schrift (`--on-result`), Kleinsttexte 12 px.
+- Kopfzeile deckend ohne `backdrop-filter`: Versuch gegen die Unschärfe unter der iOS-Statusleiste (Marcels Screenshot vom 18.12.2026). Rückmeldung vom iPhone offen; hilft es nicht, als Nächstes den Statusleisten-Stil (`black-translucent`) ändern.
+
+Vorgeschlagen, noch nicht freigegeben (8, 9 und 11 erst als Entwurf zeigen):
+- Paket B: 7 Pfeil an aufklappbaren Spielen, 8 Kader auf dem Handy zweispaltig, 9 „Auf einen Blick“ als schmale Leiste.
+- Paket C: 10 Torschützen auch beim „Letzten Spiel“ auf Start, 11 weniger Kacheln in Kacheln.
+
+Testen: Viele Seitenaufrufe hintereinander lösen bei der OpenLigaDB HTTP 429 aus, dann etwa eine Minute warten.
 
 ## Arbeitsweise auf diesem PC (Windows)
 

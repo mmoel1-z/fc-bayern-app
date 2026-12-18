@@ -2,14 +2,14 @@ import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useBayernMatches, useTable, useUclTable } from '../api/hooks'
 import { useNow } from '../api/useData'
-import { COMPETITIONS, currentSeason, type Match, type TableRow } from '../api/openligadb'
+import { COMPETITIONS, competitionOf, currentSeason, type Match, type TableRow } from '../api/openligadb'
 import Crest from '../components/Crest'
 import LeagueTable, { TableLegend } from '../components/LeagueTable'
 import MatchRow from '../components/MatchRow'
 import { ErrorBox, Skeleton } from '../components/Status'
 import Tile from '../components/Tile'
 import { uclZone } from '../lib/table'
-import { dayLabel, formatTime, isLive, kickoff, opponent, outcome, shortDate, teamLabel } from '../lib/match'
+import { dayLabel, formatTime, isLive, isUpcoming, kickoff, opponent, outcome, shortDate, teamLabel } from '../lib/match'
 import {
   cupPath,
   bayernIndex,
@@ -61,9 +61,22 @@ function CompSelect({ comps, selected, status, onSelect }: {
   )
 }
 
+/** Laufendes Spiel, steht über den anstehenden Spielen */
+function Running({ matches }: { matches: Match[] }) {
+  return (
+    <Tile title="Läuft gerade" sub={competitionOf(matches[0].leagueShortcut).name}>
+      <ul className="rows">
+        {matches.map((m) => (
+          <MatchRow key={m.matchID} match={m} />
+        ))}
+      </ul>
+    </Tile>
+  )
+}
+
 /** Ohne Auswahl: alle anstehenden Spiele aus allen Wettbewerben */
-function Upcoming({ matches }: { matches: Match[] }) {
-  const list = matches.filter((m) => !m.matchIsFinished)
+function Upcoming({ matches, now }: { matches: Match[]; now: number }) {
+  const list = matches.filter((m) => isUpcoming(m, now))
   return (
     <Tile title="Anstehende Spiele" sub={`alle Wettbewerbe, ${list.length} ${list.length === 1 ? 'Spiel' : 'Spiele'}`}>
       {list.length === 0 ? (
@@ -82,12 +95,24 @@ function Upcoming({ matches }: { matches: Match[] }) {
 function stats(id: string, list: Match[], now: number, bl?: TableRow[], ucl?: TableRow[]): Stat[] {
   const rec = record(list)
   const open = list.find((m) => !m.matchIsFinished)
-  const next: Stat = {
-    value: open ? (
+  const running = list.find((m) => isLive(m, now))
+  const coming = list.find((m) => isUpcoming(m, now))
+  const next: Stat = running ? {
+    value: (
       <>
-        {dayLabel(kickoff(open), now)} {formatTime(kickoff(open))}
+        {bayernScore(running)}
         <br />
-        {vs(open)}
+        {vs(running)}
+      </>
+    ),
+    label: 'Läuft gerade',
+    cls: 'stat--next stat--live',
+  } : {
+    value: coming ? (
+      <>
+        {dayLabel(kickoff(coming), now)} {formatTime(kickoff(coming))}
+        <br />
+        {vs(coming)}
       </>
     ) : (
       '–'
@@ -123,7 +148,7 @@ function stats(id: string, list: Match[], now: number, bl?: TableRow[], ucl?: Ta
   const out = id === 'dfb' && lastM && outcome(lastM) === 'N'
   const round = open?.group?.groupName ?? (out ? 'ausgeschieden' : rec.n ? 'beendet' : '–')
   return [
-    { value: round, label: open ? 'Nächste Runde' : 'Stand', cls: 'stat--word' },
+    { value: round, label: running ? 'Aktuelle Runde' : open ? 'Nächste Runde' : 'Stand', cls: 'stat--word' },
     { value: rec.n, label: 'Spiele' },
     { value: `${rec.gf}:${rec.ga}`, label: 'Tore' },
     bilanz(rec.w, rec.d, rec.l),
@@ -210,7 +235,7 @@ function UclTable({ rows }: { rows: TableRow[] }) {
 }
 
 /** DFB-Pokal: alle Runden als Zeitleiste, statt einer (sinnlosen) Tabelle */
-function CupPath({ list }: { list: Match[] }) {
+function CupPath({ list, now }: { list: Match[]; now: number }) {
   return (
     <Tile title="Pokalweg" sub="DFB-Pokal">
       <ol className="path">
@@ -225,6 +250,10 @@ function CupPath({ list }: { list: Match[] }) {
                   <span className="path__vs">{vs(m)}</span>
                   {m.matchIsFinished ? (
                     <b className="path__score">{bayernScore(m)}</b>
+                  ) : isLive(m, now) ? (
+                    <b className="path__score path__score--live" title="Läuft gerade">
+                      {bayernScore(m)}
+                    </b>
                   ) : (
                     <span className="path__when">
                       {shortDate(kickoff(m))}, {formatTime(kickoff(m))}
@@ -286,13 +315,14 @@ export default function Saison() {
           {comp ? (
             <div key={comp.id} className="lay" style={{ '--cols': right ? 2 : 1 } as CSSProperties}>
               <Overview comp={comp} list={list} now={now} bl={bl.data} ucl={ucl.data} />
-              {comp.id === 'dfb' ? <CupPath list={list} /> : <CompMatches list={list} />}
+              {comp.id === 'dfb' ? <CupPath list={list} now={now} /> : <CompMatches list={list} />}
               {right}
             </div>
           ) : (
             <>
               <p className="hint">Wettbewerb antippen für Kennzahlen, Ergebnisse und Tabelle.</p>
-              <Upcoming matches={data} />
+              {live.length > 0 && <Running matches={live} />}
+              <Upcoming matches={data} now={now} />
             </>
           )}
         </>

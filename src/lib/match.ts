@@ -69,6 +69,11 @@ export function teamLabel(t: { shortName: string; teamName: string }): string {
   return t.shortName?.trim() || t.teamName
 }
 
+/** Enthält der Name ein langes Wort ("Hoffenheim")? Dann wird er auf dem Handy etwas kleiner gesetzt statt im Wort umgebrochen. */
+export function hasLongWord(name: string): boolean {
+  return name.split(/[\s/]+/).some((w) => w.length >= 9)
+}
+
 export function formatDate(d: Date): string {
   return d.toLocaleDateString('de-DE', { timeZone: TZ, weekday: 'short', day: '2-digit', month: '2-digit', year: '2-digit' })
 }

@@ -3,21 +3,21 @@ import { Link } from 'react-router-dom'
 import { useBayernMatches } from '../api/hooks'
 import { ErrorBox, Skeleton } from '../components/Status'
 import Tile from '../components/Tile'
-import { KADER, POSITIONS, bayernGoals, scorerTable, type Player, type Scorer } from '../lib/kader'
+import { KADER, POSITIONS, bayernGoals, scorerTable, splitName, type Player, type Scorer } from '../lib/kader'
 
 const posClass = (position: string | undefined) => `pos--${(position ?? 'none').toLowerCase()}`
 const goalsWord = (n: number) => (n === 1 ? 'Tor' : 'Tore')
 
 /** Kompakte Spielerkarte: Vorname klein, Nachname fett, damit alle Karten gleich hoch sind */
 function PlayerCard({ player, goals }: { player: Player; goals: number }) {
-  const [first, ...rest] = player.name.split(' ')
+  const { first, last } = splitName(player.name)
   return (
     <li>
       <Link to={`/kader/${player.slug}`} className={`player ${posClass(player.position)}`}>
         <span className="player__nr">{player.nummer}</span>
         <span className="player__body">
-          <span className="player__meta">{rest.length ? first : ' '}</span>
-          <span className="player__name">{rest.length ? rest.join(' ') : first}</span>
+          <span className="player__meta">{first || '\u00A0'}</span>
+          <span className="player__name">{last}</span>
         </span>
         {goals > 0 && (
           <span className="player__goals" title={`${goals} ${goalsWord(goals)} in dieser Saison`}>

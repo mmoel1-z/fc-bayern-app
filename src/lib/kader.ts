@@ -116,11 +116,12 @@ export function bayernGoals(matches: Match[]): BayernGoal[] {
 
 export type MatchScorer = { key: string; name: string; goals: { id: number; text: string }[] }
 
-/** Nachname für schmale Anzeigen: "M. Olise" -> "Olise", "Luis Díaz" -> "Díaz". Bei Kim Min-jae steht der Nachname vorn. */
-function surname(name: string): string {
-  const n = name.trim()
-  if (/^kim /i.test(n)) return 'Kim'
-  return n.replace(/^\S+\s+/, '')
+/** Vor- und Nachname: "Luis Díaz" -> Luis + Díaz, "M. Olise" -> M. + Olise. Bei Kim Min-jae steht der Nachname vorn. */
+export function splitName(name: string): { first: string; last: string } {
+  const [head, ...rest] = name.trim().split(/\s+/)
+  const tail = rest.join(' ')
+  if (!tail) return { first: '', last: head }
+  return /^kim$/i.test(head) ? { first: tail, last: head } : { first: head, last: tail }
 }
 
 /**
@@ -139,7 +140,7 @@ export function matchScorers(m: Match): { team1: MatchScorer[]; team2: MatchScor
     // Nur Bayern-Spieler im Kader suchen, sonst träfe z. B. ein gegnerischer "Brown" Nathaniel Brown
     const byBayern = (forTeam1 === bayernHome) !== g.isOwnGoal
     const raw = g.goalGetterName?.trim() ?? ''
-    const name = raw ? surname((byBayern && findPlayer(raw)?.name) || raw) : 'Tor'
+    const name = raw ? splitName((byBayern && findPlayer(raw)?.name) || raw).last : 'Tor'
     const key = raw ? `${normalize(raw)}-${g.isOwnGoal}` : String(g.goalID)
     const note = g.isOwnGoal ? ' (ET)' : g.isPenalty ? ' (E)' : ''
     const text = `${g.matchMinute != null ? `${g.matchMinute}'` : ''}${note}`.trim()

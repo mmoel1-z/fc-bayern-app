@@ -13,6 +13,7 @@
   --win: #3fbf7f;
   --draw: #8d939c;
   --loss: #ff5d73;
+  --on-result: #14161a;
 
   /* Kader: Positionen und Medaillen */
   --pos-tor: #b48cff;
@@ -96,9 +97,8 @@ button {
   top: 0;
   z-index: 10;
   padding-top: env(safe-area-inset-top);
-  background: rgb(23 25 29 / 86%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  /* Deckend und ohne Weichzeichner: sonst verwischt iOS Logo und Schriftzug unter der Statusleiste */
+  background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
 
@@ -178,7 +178,7 @@ button {
   align-items: center;
   gap: 3px;
   padding: 9px 0 10px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--muted);
   text-decoration: none;
@@ -403,7 +403,7 @@ button {
 }
 
 .comp {
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--muted);
   border: 1px solid var(--line);
@@ -424,9 +424,9 @@ button {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 800;
-  color: #fff;
+  color: var(--on-result);
   flex-shrink: 0;
 }
 
@@ -457,7 +457,8 @@ button {
   color: var(--loss);
 }
 
-.live::before {
+.live::before,
+.path__score--live::before {
   content: '';
   width: 8px;
   height: 8px;
@@ -534,7 +535,7 @@ button {
   padding: 10px 2px;
   display: grid;
   /* Handy: Datum und Wettbewerb schmal links, auf einer Höhe mit der Paarung */
-  grid-template-columns: 50px minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  grid-template-columns: 52px minmax(0, 1fr) auto minmax(0, 1fr) auto;
   grid-template-areas: 'when home score away end';
   align-items: center;
   gap: 5px;
@@ -557,7 +558,8 @@ button {
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
+  letter-spacing: -0.025em;
   white-space: nowrap;
   color: var(--muted);
 }
@@ -601,10 +603,23 @@ button {
   overflow: hidden;
   overflow-wrap: break-word;
   line-height: 1.2;
+  font-size: min(0.88rem, 4.3cqi);
+}
+
+/* Handy: lange Namen („Hoffenheim“) wachsen mit der Kachelbreite, damit sie in eine Zeile passen */
+.row__name--long {
+  font-size: 3.9cqi;
+  letter-spacing: -0.035em;
 }
 
 @container (min-width: 460px) {
+  .row__name--long {
+    font-size: inherit;
+    letter-spacing: inherit;
+  }
+
   .row__name {
+    font-size: inherit;
     display: block;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -628,7 +643,7 @@ button {
 
 .row__score small {
   font-family: var(--font-body);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--muted);
 }
@@ -953,7 +968,7 @@ button {
 
 .countdown__part small {
   font-family: var(--font-body);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0;
   color: var(--muted);
@@ -969,8 +984,8 @@ button {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
 }
 
 .form__item {
@@ -982,16 +997,21 @@ button {
 }
 
 .form__label {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  text-align: center;
   color: var(--muted);
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.form__label--long {
+  font-size: 0.72rem;
+  letter-spacing: -0.03em;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .live::before,
+  .path__score--live::before,
   .skeleton__row {
     animation: none;
   }
@@ -1070,7 +1090,7 @@ button {
 
 .player__goals small {
   font-family: var(--font-body);
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
@@ -1337,7 +1357,7 @@ a.scorers__row:hover {
 }
 
 .tag {
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.5;
   padding: 0 6px;
@@ -1455,7 +1475,7 @@ a.scorers__row:hover {
 
 .last__score small {
   font-family: var(--font-body);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--muted);
   margin-top: 4px;
 }
@@ -1488,7 +1508,7 @@ a.scorers__row:hover {
 
 .fix {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr) auto;
+  grid-template-columns: 68px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   padding: 11px 2px;
@@ -1657,6 +1677,16 @@ a.scorers__row:hover {
   }
 }
 
+/* Laufendes Spiel in den Kennzahlen */
+.stat--live {
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+
+.stat--live span {
+  color: var(--loss);
+  font-weight: 700;
+}
+
 /* Handy: nächstes Spiel über die ganze Breite */
 .stat--next {
   grid-column: 1 / -1;
@@ -1763,9 +1793,7 @@ a.scorers__row:hover {
 
 .path__vs {
   color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.3;
 }
 
 .path__step--S .path__vs,
@@ -1780,6 +1808,14 @@ a.scorers__row:hover {
   font-family: var(--font-display);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+/* Laufendes Pokalspiel: Spielstand rot mit Punkt wie bei der Live-Minute */
+.path__score--live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--loss);
 }
 
 .path__when {
