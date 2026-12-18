@@ -5,7 +5,7 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Mar
 - Live: https://mmoel1-z.github.io/fc-bayern-app/
 - Repo: https://github.com/mmoel1-z/fc-bayern-app (öffentlich, Branch `main`, jeder Push deployt automatisch über `.github/workflows/deploy.yml`)
 
-## Stand (18.12.2026, Version 0.6.5)
+## Stand (18.12.2026, Version 0.6.6)
 
 | Phase | Inhalt | Stand |
 |---|---|---|
@@ -17,7 +17,8 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Mar
 | 5 | Neue Seitenstruktur Variante C (Start, Saison, Kader) | fertig |
 | 5c | App-Symbol + Home-Bildschirm (v0.6.2) | fertig, auf dem iPhone bestätigt |
 | 5d | Live-Ansicht: Tabelle lädt mit (v0.6.3), Torschützen (v0.6.4) | fertig |
-| 5e | Feinschliff „Paket A“ aus der Frontend-Bewertung (v0.6.5) | fertig, Kopfzeile auf dem iPhone noch zu prüfen |
+| 5e | Feinschliff „Paket A“ aus der Frontend-Bewertung (v0.6.5) | fertig |
+| 5f | Statusleiste wie bei der Bücher App (v0.6.6) | fertig, Rückmeldung vom iPhone offen |
 
 Offene Punkte:
 - Live-Modus (minütliches Nachladen, geschätzte Spielminute in `src/lib/match.ts`): Spielstand und Spielminute hat Marcel beim Bremen-Spiel am 18.12.2026 auf dem iPhone bestätigt. Seit 0.6.3 lädt auch die Tabelle auf der Startseite jede Minute mit (am laufenden Spiel geprüft).
@@ -45,7 +46,7 @@ Offene Punkte:
 
 - Marcel hat Variante A gewählt: rotes Markenzeichen (Kreis mit weißem Fünfeck, wie in der Kopfzeile) auf Grafit mit hellerem Schein oben. Entwürfe A–C in `design/icon.html` (nicht eingecheckt).
 - PNGs `public/apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png` zeichnet `scripts/app-symbole.ps1` (System.Drawing, wie bei der Bücher App). Ändern: Skript anpassen und neu ausführen.
-- `public/manifest.webmanifest` (`display: standalone`, Name „FC Bayern“). In `index.html`: `apple-mobile-web-app-capable`, Statusleiste `black-translucent` (Uhrzeit hell über der dunklen Kopfzeile; die Kopfzeile hat dafür `padding-top: env(safe-area-inset-top)`).
+- `public/manifest.webmanifest` (`display: standalone`, Name „FC Bayern“). In `index.html`: `apple-mobile-web-app-capable`, seit 0.6.6 wie bei der Bücher App ohne `apple-mobile-web-app-status-bar-style` (vorher `black-translucent`, siehe „Frontend-Bewertung“).
 - Verhalten wie die Bücher App: Vollbild ohne Safari-Leisten, untere Leiste fest unten mit Abstand zum Home-Strich. Am 18.12.2026 von Marcel auf dem iPhone bestätigt („optimal“). Nach Änderungen am Symbol das Lesezeichen auf dem iPhone entfernen und neu hinzufügen.
 
 ## Technik
@@ -88,7 +89,8 @@ Paket A (umgesetzt):
 - `splitName()` in `src/lib/kader.ts`: Vor-/Nachname, Sonderfall Kim Min-jae (Nachname vorn).
 - „Saison“: laufendes Spiel in eigener Kachel „Läuft gerade“, in den Kennzahlen und im Pokalweg mit Spielstand aus Bayern-Sicht. Nur mit simulierten Spielen geprüft.
 - S/U/N-Kreise mit dunkler Schrift (`--on-result`), Kleinsttexte 12 px.
-- Kopfzeile deckend ohne `backdrop-filter`: Versuch gegen die Unschärfe unter der iOS-Statusleiste (Marcels Screenshot vom 18.12.2026). Rückmeldung vom iPhone offen; hilft es nicht, als Nächstes den Statusleisten-Stil (`black-translucent`) ändern.
+- Kopfzeile deckend ohne `backdrop-filter`. Gegen die Unschärfe unter der iOS-Statusleiste hat das nicht geholfen (Screenshot vom 18.12.2026: unscharfer Streifen bis etwa 30 Punkte unter der Statusleiste).
+- 0.6.6: `black-translucent` entfernt, damit die App wie die Bücher App erst unter der Statusleiste beginnt. Wirkt nur nach Entfernen und neuem Hinzufügen auf dem Homescreen. Rückmeldung offen; hilft es nicht: Logo und Schriftzug etwa 17 Punkte tiefer setzen.
 
 Vorgeschlagen, noch nicht freigegeben (8, 9 und 11 erst als Entwurf zeigen):
 - Paket B: 7 Pfeil an aufklappbaren Spielen, 8 Kader auf dem Handy zweispaltig, 9 „Auf einen Blick“ als schmale Leiste.

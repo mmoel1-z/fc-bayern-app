@@ -97,7 +97,7 @@ button {
   top: 0;
   z-index: 10;
   padding-top: env(safe-area-inset-top);
-  /* Deckend und ohne Weichzeichner: sonst verwischt iOS Logo und Schriftzug unter der Statusleiste */
+  /* Deckend, damit beim Scrollen nichts durch Logo und Schriftzug scheint */
   background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
