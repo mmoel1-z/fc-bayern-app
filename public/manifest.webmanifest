@@ -1,0 +1,15 @@
+{
+  "name": "FC Bayern Fan-App",
+  "short_name": "FC Bayern",
+  "description": "Inoffizielle FC-Bayern-Fanseite: Spiele, Tabelle, Kader und News.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#17191d",
+  "theme_color": "#17191d",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

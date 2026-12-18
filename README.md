@@ -35,3 +35,4 @@ npm run dev
 | 4 | News per GitHub Action (`news.json`) mit Paywall-Angabe | fertig |
 | 5 | Neue Seitenstruktur (Variante C): Start, Saison mit Wettbewerbsauswahl, Kader mit Positionsfarben (v0.6.0) | fertig |
 | 5b | Sicherheits-Check: News-Links geprüft, Abruf-Limits, Content Security Policy, Fehlerseite statt leerer App (v0.6.1) | fertig |
+| 5c | App-Symbol und Home-Bildschirm (Vollbild ohne Safari-Leisten, Symbole aus `scripts/app-symbole.ps1`) (v0.6.2) | fertig |

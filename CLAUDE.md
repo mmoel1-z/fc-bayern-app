@@ -1,11 +1,11 @@
 # FC Bayern Fan-App – Projektnotizen für Claude
 
-Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Marcel: Deutsch.
+Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Marcel: Deutsch – immer, auch in kurzen Zwischenmeldungen, Rückfragen und Zusammenfassungen nach langen Prüfschritten (Marcel musste mehrfach daran erinnern).
 
 - Live: https://mmoel1-z.github.io/fc-bayern-app/
 - Repo: https://github.com/mmoel1-z/fc-bayern-app (öffentlich, Branch `main`, jeder Push deployt automatisch über `.github/workflows/deploy.yml`)
 
-## Stand (18.12.2026, Version 0.6.1)
+## Stand (18.12.2026, Version 0.6.2)
 
 | Phase | Inhalt | Stand |
 |---|---|---|
@@ -15,6 +15,7 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Mar
 | 3 | Kader + Spielerprofile, Torschützen | fertig |
 | 4 | News-Feed per GitHub Action, Paywall-Angabe pro Artikel | fertig |
 | 5 | Neue Seitenstruktur Variante C (Start, Saison, Kader) | fertig |
+| 5c | App-Symbol + Home-Bildschirm (v0.6.2) | fertig, Rückmeldung vom iPhone offen |
 
 Offene Punkte:
 - Live-Modus (minütliches Nachladen, geschätzte Spielminute in `src/lib/match.ts`) ist noch nie in einem echten Spiel getestet worden. Marcel wollte nach dem Bremen-Spiel (18.12.2026) Rückmeldung geben – noch offen.
@@ -37,6 +38,13 @@ Offene Punkte:
 - Action: Build-Job nur `contents: read`; `pages`/`id-token` nur im deploy-Job.
 - Commit-Adresse: Repo-lokal `368526946+mmoel1-z@users.noreply.github.com`. Bei GitHub sind „Keep my email private“ und die Push-Sperre an (Push mit privater Adresse wird mit GH007 abgelehnt). Die Historie wurde am 18.12.2026 umgeschrieben (Force-Push); die alten Commits sind über ihre SHA bei GitHub noch abrufbar, bis GitHub sie aufräumt. Lokale Sicherung: Branch `backup-vor-umschreiben`.
 - Offen (Marcels Entscheidung): Actions per Tag statt SHA.
+
+## App-Symbol und Home-Bildschirm (Version 0.6.2)
+
+- Marcel hat Variante A gewählt: rotes Markenzeichen (Kreis mit weißem Fünfeck, wie in der Kopfzeile) auf Grafit mit hellerem Schein oben. Entwürfe A–C in `design/icon.html` (nicht eingecheckt).
+- PNGs `public/apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png` zeichnet `scripts/app-symbole.ps1` (System.Drawing, wie bei der Bücher App). Ändern: Skript anpassen und neu ausführen.
+- `public/manifest.webmanifest` (`display: standalone`, Name „FC Bayern“). In `index.html`: `apple-mobile-web-app-capable`, Statusleiste `black-translucent` (Uhrzeit hell über der dunklen Kopfzeile; die Kopfzeile hat dafür `padding-top: env(safe-area-inset-top)`).
+- Verhalten wie die Bücher App: Vollbild ohne Safari-Leisten, untere Leiste fest unten mit Abstand zum Home-Strich. Nach Änderungen am Symbol das Lesezeichen auf dem iPhone entfernen und neu hinzufügen.
 
 ## Technik
 
