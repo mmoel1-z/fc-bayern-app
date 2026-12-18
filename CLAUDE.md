@@ -35,7 +35,8 @@ Offene Punkte:
 - Browser: `parseNews()` in `src/api/news.ts` übernimmt nur gültige Einträge mit https-Links; `ErrorBoundary` um die Seiten in `Layout.tsx`.
 - CSP als `<meta>` nur beim Build (Plugin in `vite.config.ts`; im Dev-Server keine CSP wegen HMR). Neue fremde Datenquelle → `connect-src` ergänzen. `img-src https:` bleibt offen wegen der Wappen-Hosts der OpenLigaDB. Referrer: `no-referrer` in `index.html`.
 - Action: Build-Job nur `contents: read`; `pages`/`id-token` nur im deploy-Job.
-- Offen (Marcels Entscheidung): Commit-E-Mail ist in der öffentlichen Historie; Actions per Tag statt SHA.
+- Commit-Adresse: Repo-lokal `368526946+mmoel1-z@users.noreply.github.com`. Bei GitHub sind „Keep my email private“ und die Push-Sperre an (Push mit privater Adresse wird mit GH007 abgelehnt). Die Historie wurde am 18.12.2026 umgeschrieben (Force-Push); die alten Commits sind über ihre SHA bei GitHub noch abrufbar, bis GitHub sie aufräumt. Lokale Sicherung: Branch `backup-vor-umschreiben`.
+- Offen (Marcels Entscheidung): Actions per Tag statt SHA.
 
 ## Technik
 
