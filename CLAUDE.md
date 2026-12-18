@@ -5,7 +5,7 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Mar
 - Live: https://mmoel1-z.github.io/fc-bayern-app/
 - Repo: https://github.com/mmoel1-z/fc-bayern-app (öffentlich, Branch `main`, jeder Push deployt automatisch über `.github/workflows/deploy.yml`)
 
-## Stand (18.12.2026, Version 0.6.2)
+## Stand (18.12.2026, Version 0.6.3)
 
 | Phase | Inhalt | Stand |
 |---|---|---|
@@ -18,7 +18,7 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Mar
 | 5c | App-Symbol + Home-Bildschirm (v0.6.2) | fertig, auf dem iPhone bestätigt |
 
 Offene Punkte:
-- Live-Modus (minütliches Nachladen, geschätzte Spielminute in `src/lib/match.ts`) ist noch nie in einem echten Spiel getestet worden. Marcel wollte nach dem Bremen-Spiel (18.12.2026) Rückmeldung geben – noch offen.
+- Live-Modus (minütliches Nachladen, geschätzte Spielminute in `src/lib/match.ts`): Spielstand und Spielminute hat Marcel beim Bremen-Spiel am 18.12.2026 auf dem iPhone bestätigt. Seit 0.6.3 lädt auch die Tabelle auf der Startseite jede Minute mit (am laufenden Spiel geprüft).
 - Kader in `src/data/kader.json` muss bei Transfers von Hand gepflegt werden (Quellen: DFB-Datencenter, Wikipedia). Die Kadernamen dienen auch dem Bayern-Filter der News.
 - GitHub schaltet den Zeitplan der Action nach 60 Tagen ohne Aktivität im Repo ab; dann unter Actions wieder einschalten.
 

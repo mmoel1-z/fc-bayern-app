@@ -125,9 +125,9 @@ function Form({ matches }: { matches: Match[] }) {
   )
 }
 
-/** Tabellenspitze, Platz 1–5; steht Bayern weiter unten, ersetzt Bayern die letzte Zeile */
-function TableExcerpt() {
-  const { data, error, reload } = useTable()
+/** Tabellenspitze, Platz 1–5; steht Bayern weiter unten, ersetzt Bayern die letzte Zeile. Lädt jede Minute nach, solange Bayern spielt. */
+function TableExcerpt({ live }: { live: Match[] }) {
+  const { data, error, reload } = useTable(live)
   const idx = bayernIndex(data)
   return (
     <Tile title="Tabelle" sub={idx >= 0 ? `Platz ${idx + 1} in der Bundesliga` : 'Bundesliga'}>
@@ -240,7 +240,7 @@ export default function Start() {
               <p className="empty">Aktuell ist kein Spiel angesetzt.</p>
             </Tile>
           )}
-          <TableExcerpt />
+          <TableExcerpt live={data.filter((m) => isLive(m, now))} />
           <Fixtures matches={upcoming} />
           <LatestNews now={now} />
         </div>
