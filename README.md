@@ -27,5 +27,5 @@ npm run dev
 | 1 | Grundgerüst, Navigation, Deployment | fertig |
 | 2 | Spiele, Ergebnisse, Tabelle (OpenLigaDB) | fertig |
 | 2b | Neues Design (Variante D), Seite „Saison“ mit Spielen und Tabelle | fertig |
-| 3 | Kader & Spielerprofile (`kader.json`) | offen |
+| 3 | Kader & Spielerprofile (`src/data/kader.json`), Torschützen aus OpenLigaDB | fertig |
 | 4 | News per GitHub Action (`news.json`) | offen |

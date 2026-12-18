@@ -922,3 +922,321 @@ button {
     animation: none;
   }
 }
+
+/* ---------- Kader ---------- */
+
+.kader {
+  display: grid;
+  gap: 16px;
+}
+
+.kader__squad {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (min-width: 860px) {
+  .kader {
+    grid-template-columns: 7fr 5fr;
+    align-items: start;
+  }
+
+  .kader__squad {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .kader__scorers {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 76px;
+  }
+}
+
+.players {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@container (min-width: 480px) {
+  .players {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-s);
+  background: var(--surface-2);
+  text-decoration: none;
+  min-width: 0;
+}
+
+.player:hover {
+  background: #343941;
+}
+
+.player__nr {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.35rem;
+  color: var(--silver);
+  min-width: 36px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.player__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.player__name {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player__meta {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.player__goals {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.player__goals small {
+  font-family: var(--font-body);
+  font-size: 0.65rem;
+  color: var(--muted);
+}
+
+.scorers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.scorers li + li {
+  border-top: 1px solid var(--line);
+}
+
+.scorers__row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 70px 28px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 2px;
+  text-decoration: none;
+  border-radius: var(--radius-s);
+}
+
+a.scorers__row:hover {
+  background: rgb(255 255 255 / 3%);
+}
+
+.scorers__rank {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+.scorers__name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scorers__bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.scorers__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--silver);
+}
+
+.scorers li:first-child .scorers__bar span {
+  background: var(--red);
+}
+
+.scorers__goals {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Spielerprofil ---------- */
+
+.back {
+  align-self: flex-start;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 4px 0;
+}
+
+.back::before {
+  content: '‹ ';
+}
+
+.back:hover {
+  color: var(--text);
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+  border-radius: var(--radius-l);
+  border: 1px solid var(--line);
+  background: radial-gradient(120% 120% at 0% 0%, #3a3f47 0%, var(--surface) 60%);
+}
+
+.profile__nr {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(3rem, 14vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--silver);
+  font-variant-numeric: tabular-nums;
+}
+
+.profile__head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bigstat {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.bigstat__value {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 2.6rem;
+  line-height: 1;
+  color: var(--text);
+}
+
+.bigstat__label {
+  color: var(--muted);
+}
+
+.goallist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.goallist li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'when score'
+    'opp min';
+  gap: 4px 10px;
+  padding: 10px 2px;
+  border-top: 1px solid var(--line);
+}
+
+.goallist__when {
+  grid-area: when;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.goallist__when b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.goallist__opp {
+  grid-area: opp;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.goallist__min {
+  grid-area: min;
+  color: var(--muted);
+  font-size: 0.88rem;
+  text-align: right;
+}
+
+.goallist__score {
+  grid-area: score;
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-align: right;
+}
+
+.facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+
+.facts div:first-child {
+  border-top: 0;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}

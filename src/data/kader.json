@@ -1,0 +1,48 @@
+{
+  "saison": "2026/27",
+  "stand": "2026-12-18",
+  "trainer": "Vincent Kompany",
+  "quellen": [
+    "https://datencenter.dfb.de/competitions/bundesliga/seasons/2026-2027/teams/bayern-muenchen",
+    "https://en.wikipedia.org/wiki/2026%E2%80%9327_FC_Bayern_Munich_season"
+  ],
+  "spieler": [
+    { "nummer": 1, "name": "Manuel Neuer", "position": "Tor", "nation": "Deutschland", "geboren": "1986-03-27" },
+    { "nummer": 26, "name": "Sven Ulreich", "position": "Tor", "nation": "Deutschland", "geboren": "1988-08-03" },
+    { "nummer": 40, "name": "Jonas Urbig", "position": "Tor", "nation": "Deutschland", "geboren": "2003-08-08" },
+
+    { "nummer": 2, "name": "Dayot Upamecano", "position": "Abwehr", "nation": "Frankreich", "geboren": "1998-10-27" },
+    { "nummer": 3, "name": "Kim Min-jae", "position": "Abwehr", "nation": "Südkorea", "geboren": "1996-11-15", "alias": ["Min-Jae Kim", "M. Kim", "Kim"] },
+    { "nummer": 4, "name": "Jonathan Tah", "position": "Abwehr", "nation": "Deutschland", "geboren": "1996-02-11" },
+    { "nummer": 11, "name": "Nathaniel Brown", "position": "Abwehr", "nation": "Deutschland", "geboren": "2003-06-16" },
+    { "nummer": 19, "name": "Alphonso Davies", "position": "Abwehr", "nation": "Kanada", "geboren": "2000-11-02" },
+    { "nummer": 21, "name": "Hiroki Itō", "position": "Abwehr", "nation": "Japan", "geboren": "1999-05-12" },
+    { "nummer": 23, "name": "Sacha Boey", "position": "Abwehr", "nation": "Frankreich", "geboren": "2000-09-13" },
+    { "nummer": 27, "name": "Konrad Laimer", "position": "Abwehr", "nation": "Österreich", "geboren": "1997-05-27" },
+    { "nummer": 44, "name": "Josip Stanišić", "position": "Abwehr", "nation": "Kroatien", "geboren": "2000-04-02" },
+
+    { "nummer": 6, "name": "Joshua Kimmich", "position": "Mittelfeld", "nation": "Deutschland", "geboren": "1995-02-08" },
+    { "nummer": 8, "name": "Tom Bischof", "position": "Mittelfeld", "nation": "Deutschland", "geboren": "2005-06-28" },
+    { "nummer": 10, "name": "Jamal Musiala", "position": "Mittelfeld", "nation": "Deutschland", "geboren": "2003-02-26" },
+    { "nummer": 34, "name": "Ismael Saibari", "position": "Mittelfeld", "nation": "Marokko", "geboren": "2001-01-28" },
+    { "nummer": 39, "name": "Bara Sapoko Ndiaye", "position": "Mittelfeld", "nation": "Senegal", "geboren": "2007-12-31" },
+    { "nummer": 42, "name": "Lennart Karl", "position": "Mittelfeld", "nation": "Deutschland", "geboren": "2008-02-22" },
+    { "nummer": 45, "name": "Aleksandar Pavlović", "position": "Mittelfeld", "nation": "Deutschland", "geboren": "2004-05-03" },
+
+    { "nummer": 7, "name": "Serge Gnabry", "position": "Sturm", "nation": "Deutschland", "geboren": "1995-07-14" },
+    { "nummer": 9, "name": "Harry Kane", "position": "Sturm", "nation": "England", "geboren": "1993-07-28" },
+    { "nummer": 14, "name": "Luis Díaz", "position": "Sturm", "nation": "Kolumbien", "geboren": "1997-01-13" },
+    { "nummer": 17, "name": "Michael Olise", "position": "Sturm", "nation": "Frankreich", "geboren": "2001-12-12" },
+    { "nummer": 33, "name": "Bastian Assomo", "position": "Sturm", "nation": "Deutschland", "geboren": null },
+    { "nummer": 36, "name": "Noah Codjo-Evora", "position": "Sturm", "nation": "Frankreich", "geboren": "2007-08-16" },
+    { "nummer": 46, "name": "Tim Binder", "position": "Sturm", "nation": "Deutschland", "geboren": "2007-01-30" },
+    { "nummer": 49, "name": "Maycon Cardozo", "position": "Sturm", "nation": "Brasilien", "geboren": "2008-10-10" },
+
+    { "nummer": 30, "name": "Cassiano Kiala", "position": "Abwehr", "nation": "Deutschland", "geboren": null, "nachwuchs": true },
+    { "nummer": 35, "name": "Jannis Bärtl", "position": "Tor", "nation": "Deutschland", "geboren": null, "nachwuchs": true },
+    { "nummer": 37, "name": "Erblin Osmani", "position": "Mittelfeld", "nation": "Kosovo", "geboren": null, "nachwuchs": true },
+    { "nummer": 38, "name": "David Podar-Știube", "position": "Tor", "nation": "Deutschland", "geboren": null, "nachwuchs": true },
+    { "nummer": 43, "name": "Filip Pavić", "position": "Abwehr", "nation": "Kroatien", "geboren": null, "nachwuchs": true },
+    { "nummer": 47, "name": "David Santos Daiber", "position": "Mittelfeld", "nation": "Portugal", "geboren": null, "nachwuchs": true }
+  ]
+}

@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { useEffect } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Icon, type IconName } from './Icon'
 
 const NAV: { to: string; label: string; icon: IconName }[] = [
@@ -9,6 +10,12 @@ const NAV: { to: string; label: string; icon: IconName }[] = [
 ]
 
 export default function Layout() {
+  const { pathname } = useLocation()
+  // Beim Seitenwechsel nach oben springen
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
   return (
     <div className="app">
       <header className="topbar">
