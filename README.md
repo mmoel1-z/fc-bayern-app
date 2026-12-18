@@ -34,3 +34,4 @@ npm run dev
 | 3 | Kader & Spielerprofile (`src/data/kader.json`), Torschützen aus OpenLigaDB | fertig |
 | 4 | News per GitHub Action (`news.json`) mit Paywall-Angabe | fertig |
 | 5 | Neue Seitenstruktur (Variante C): Start, Saison mit Wettbewerbsauswahl, Kader mit Positionsfarben (v0.6.0) | fertig |
+| 5b | Sicherheits-Check: News-Links geprüft, Abruf-Limits, Content Security Policy, Fehlerseite statt leerer App (v0.6.1) | fertig |

@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import ErrorBoundary from './ErrorBoundary'
 import { Icon, type IconName } from './Icon'
 
 const NAV: { to: string; label: string; icon: IconName }[] = [
@@ -39,7 +40,9 @@ export default function Layout() {
       </header>
 
       <main className="content">
-        <Outlet />
+        <ErrorBoundary key={pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
 
       <footer className="footer">

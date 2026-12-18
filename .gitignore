@@ -23,6 +23,10 @@ dist-ssr
 *.sln
 *.sw?
 
+# Umgebungsvariablen / Zugangsdaten
+.env
+.env.*
+
 # Lokale Claude-Einstellungen
 .claude/settings.local.json
 

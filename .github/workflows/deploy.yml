@@ -8,10 +8,9 @@ on:
     - cron: '7,37 * * * *'
   workflow_dispatch:
 
+# Der Build-Job (npm ci, fremde Feeds) darf nur lesen; Rechte zum Veröffentlichen hat nur der deploy-Job.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -54,6 +53,9 @@ jobs:
     needs: build
     if: needs.build.outputs.deploy == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
