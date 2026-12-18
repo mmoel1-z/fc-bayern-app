@@ -15,7 +15,7 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Mar
 | 3 | Kader + Spielerprofile, Torschützen | fertig |
 | 4 | News-Feed per GitHub Action, Paywall-Angabe pro Artikel | fertig |
 | 5 | Neue Seitenstruktur Variante C (Start, Saison, Kader) | fertig |
-| 5c | App-Symbol + Home-Bildschirm (v0.6.2) | fertig, Rückmeldung vom iPhone offen |
+| 5c | App-Symbol + Home-Bildschirm (v0.6.2) | fertig, auf dem iPhone bestätigt |
 
 Offene Punkte:
 - Live-Modus (minütliches Nachladen, geschätzte Spielminute in `src/lib/match.ts`) ist noch nie in einem echten Spiel getestet worden. Marcel wollte nach dem Bremen-Spiel (18.12.2026) Rückmeldung geben – noch offen.
@@ -44,7 +44,7 @@ Offene Punkte:
 - Marcel hat Variante A gewählt: rotes Markenzeichen (Kreis mit weißem Fünfeck, wie in der Kopfzeile) auf Grafit mit hellerem Schein oben. Entwürfe A–C in `design/icon.html` (nicht eingecheckt).
 - PNGs `public/apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png` zeichnet `scripts/app-symbole.ps1` (System.Drawing, wie bei der Bücher App). Ändern: Skript anpassen und neu ausführen.
 - `public/manifest.webmanifest` (`display: standalone`, Name „FC Bayern“). In `index.html`: `apple-mobile-web-app-capable`, Statusleiste `black-translucent` (Uhrzeit hell über der dunklen Kopfzeile; die Kopfzeile hat dafür `padding-top: env(safe-area-inset-top)`).
-- Verhalten wie die Bücher App: Vollbild ohne Safari-Leisten, untere Leiste fest unten mit Abstand zum Home-Strich. Nach Änderungen am Symbol das Lesezeichen auf dem iPhone entfernen und neu hinzufügen.
+- Verhalten wie die Bücher App: Vollbild ohne Safari-Leisten, untere Leiste fest unten mit Abstand zum Home-Strich. Am 18.12.2026 von Marcel auf dem iPhone bestätigt („optimal“). Nach Änderungen am Symbol das Lesezeichen auf dem iPhone entfernen und neu hinzufügen.
 
 ## Technik
 
