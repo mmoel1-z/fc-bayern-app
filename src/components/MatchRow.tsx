@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { BAYERN_ID, competitionOf, type Match } from '../api/openligadb'
+import { broadcasters } from '../lib/tv'
 import Crest from './Crest'
+import MatchDetails from './MatchDetails'
 import {
   formatTime,
-  halftime,
   hasLongWord,
   isLive,
   kickoff,
@@ -16,7 +17,7 @@ import {
 
 const WORD = { S: 'Sieg', U: 'Unentschieden', N: 'Niederlage' } as const
 
-/** Eine Spielzeile. Spiele mit Toren oder Stadion lassen sich aufklappen. */
+/** Eine Spielzeile, aufklappbar: gespielte Spiele mit Toren oder Stadion, kommende mit Sendern. */
 export default function MatchRow({ match }: { match: Match }) {
   const [open, setOpen] = useState(false)
   const date = kickoff(match)
@@ -24,8 +25,9 @@ export default function MatchRow({ match }: { match: Match }) {
   const live = isLive(match)
   const res = outcome(match)
   const comp = competitionOf(match.leagueShortcut)
-  const ht = halftime(match)
-  const canOpen = match.goals.length > 0 || !!match.location?.locationStadium
+  // Bei kommenden Spielen stehen in den Details die Sender
+  const canOpen = !match.matchIsFinished || match.goals.length > 0 || !!match.location?.locationStadium
+  const tv = match.matchIsFinished ? undefined : broadcasters(match)[0]
   const showTime = !match.matchIsFinished && !live
 
   const team = (t: Match['team1'], home: boolean) => (
@@ -47,18 +49,22 @@ export default function MatchRow({ match }: { match: Match }) {
       >
         <span className="row__when">
           <b>{shortDate(date)}</b>
-          <span className={`comp comp--${comp.shortcut.toLowerCase()}`} title={comp.name}>
-            {comp.short}
+          <span className="row__tag">
+            <span className={`comp comp--${comp.shortcut.toLowerCase()}`} title={comp.name}>
+              {comp.tag ?? comp.short}
+            </span>
+            {canOpen && <span className="row__chevron" aria-hidden="true" />}
           </span>
         </span>
         {team(match.team1, true)}
         <span className={`row__score${showTime ? ' row__score--time' : ''}`}>
           {showTime ? formatTime(date) : s ? `${s.home}:${s.away}` : '–:–'}
           {s?.label && <small>{/elfmeter/i.test(s.label) ? 'i.E.' : 'n.V.'}</small>}
+          {tv && <small className={`row__tv${tv.free ? ' row__tv--free' : ''}`}>{tv.name}</small>}
         </span>
         {team(match.team2, false)}
         <span className="row__end">
-          {live && <span className="live">{liveMinute(match)}</span>}
+          {live && <span className="live">{liveMinute(match).replace('Halbzeit', 'HZ')}</span>}
           {res && (
             <span className={`res res--${res}`} title={WORD[res]}>
               {res}
@@ -67,46 +73,7 @@ export default function MatchRow({ match }: { match: Match }) {
         </span>
       </button>
 
-      {open && (
-        <div className="row__details">
-          <p className="row__info">
-            {match.group?.groupName && (
-              <span>
-                {comp.name}, {match.group.groupName}
-              </span>
-            )}
-            {match.location?.locationStadium && (
-              <span>
-                {match.location.locationStadium}
-                {match.location.locationCity ? `, ${match.location.locationCity}` : ''}
-              </span>
-            )}
-            {match.numberOfViewers ? <span>{match.numberOfViewers.toLocaleString('de-DE')} Zuschauer</span> : null}
-            {ht && (
-              <span>
-                Halbzeit {ht.home}:{ht.away}
-              </span>
-            )}
-          </p>
-          {match.goals.length > 0 && (
-            <ol className="goals">
-              {match.goals.map((g) => (
-                <li key={g.goalID}>
-                  <span className="goals__min">{g.matchMinute != null ? `${g.matchMinute}'` : ''}</span>
-                  <span className="goals__score">
-                    {g.scoreTeam1}:{g.scoreTeam2}
-                  </span>
-                  <span>
-                    {g.goalGetterName}
-                    {g.isPenalty && ' (Elfmeter)'}
-                    {g.isOwnGoal && ' (Eigentor)'}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
-      )}
+      {open && <MatchDetails match={match} />}
     </li>
   )
 }

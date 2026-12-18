@@ -5,7 +5,7 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Mar
 - Live: https://mmoel1-z.github.io/fc-bayern-app/
 - Repo: https://github.com/mmoel1-z/fc-bayern-app (öffentlich, Branch `main`, jeder Push deployt automatisch über `.github/workflows/deploy.yml`)
 
-## Stand (18.12.2026, Version 0.6.6)
+## Stand (18.12.2026, Version 0.6.7)
 
 | Phase | Inhalt | Stand |
 |---|---|---|
@@ -19,10 +19,12 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Mar
 | 5d | Live-Ansicht: Tabelle lädt mit (v0.6.3), Torschützen (v0.6.4) | fertig |
 | 5e | Feinschliff „Paket A“ aus der Frontend-Bewertung (v0.6.5) | fertig |
 | 5f | Statusleiste wie bei der Bücher App (v0.6.6) | fertig, auf dem iPhone bestätigt |
+| 5g | Feinschliff „Paket B“: Kader zweispaltig, Kennzahlen-Leiste, Pfeil; Spieldetails D1 und Streamer (v0.6.7) | fertig |
 
 Offene Punkte:
 - Live-Modus (minütliches Nachladen, geschätzte Spielminute in `src/lib/match.ts`): Spielstand und Spielminute hat Marcel beim Bremen-Spiel am 18.12.2026 auf dem iPhone bestätigt. Seit 0.6.3 lädt auch die Tabelle auf der Startseite jede Minute mit (am laufenden Spiel geprüft).
 - Kader in `src/data/kader.json` muss bei Transfers von Hand gepflegt werden (Quellen: DFB-Datencenter, Wikipedia). Die Kadernamen dienen auch dem Bayern-Filter der News.
+- Free-TV-Spiele und Champions-League-Spiele bei Prime Video in `src/data/uebertragung.json` von Hand nachtragen (siehe „Streamer“).
 - GitHub schaltet den Zeitplan der Action nach 60 Tagen ohne Aktivität im Repo ab; dann unter Actions wieder einschalten.
 
 ## News (Phase 4)
@@ -92,11 +94,24 @@ Paket A (umgesetzt):
 - Kopfzeile deckend ohne `backdrop-filter`. Gegen die Unschärfe unter der iOS-Statusleiste hat das nicht geholfen (Screenshot vom 18.12.2026: unscharfer Streifen bis etwa 30 Punkte unter der Statusleiste).
 - 0.6.6: `black-translucent` entfernt, damit die App wie die Bücher App erst unter der Statusleiste beginnt. Wirkt nur nach Entfernen und neuem Hinzufügen auf dem Homescreen. Am 18.12.2026 von Marcel auf dem iPhone bestätigt (Kopfzeile scharf, Statusleiste dunkel). `black-translucent` nicht wieder einbauen.
 
-Vorgeschlagen, noch nicht freigegeben (8, 9 und 11 erst als Entwurf zeigen):
-- Paket B: 7 Pfeil an aufklappbaren Spielen, 8 Kader auf dem Handy zweispaltig, 9 „Auf einen Blick“ als schmale Leiste.
+Paket B (0.6.7, Entwurf mit Varianten in `design/paket-b.html`, nicht eingecheckt; Marcel wählte K1, L2, P2):
+- Kader auf dem Handy: Karten zu zweit (`.players` ab 280 px Kachelbreite, kompakt bis 480 px). Tore stehen rechts als Zahl über „Tore“, mittig zur Höhe von Vor- und Nachname (Marcels Wunsch). Lange Nachnamen mit Toren bekommen kleinere Schrift (`player__name--long` ab 9, `--xlong` ab 12 Zeichen).
+- „Auf einen Blick“ unter 760 px: schmale Leiste ohne sichtbare Überschrift, nächstes bzw. laufendes Spiel als Zeile darunter, kurze Beschriftungen über `short` in `stats()`. Am PC unverändert mit Überschrift und Kacheln.
+- Pfeil (`.row__chevron`) links neben dem Wettbewerb, nur an aufklappbaren Spielen, auch am PC. Supercup heißt in den Spielzeilen „S-Cup“ (`tag` in `COMPETITIONS`), weil das lange Schild an den Vereinsnamen stieß.
+
+Vorgeschlagen, noch nicht freigegeben (11 erst als Entwurf zeigen):
 - Paket C: 10 Torschützen auch beim „Letzten Spiel“ auf Start, 11 weniger Kacheln in Kacheln.
 
 Testen: Viele Seitenaufrufe hintereinander lösen bei der OpenLigaDB HTTP 429 aus, dann etwa eine Minute warten.
+
+## Spieldetails und Streamer (0.6.7)
+
+- Entwurf mit D1/D2 in `design/details.html` (nicht eingecheckt), Marcel wählte D1: Tore auf der Seite des Teams, Spielstand in der Mitte, Halbzeit als Trennlinie (`src/components/MatchDetails.tsx`, Daten aus `matchGoals()` in `src/lib/kader.ts`).
+- Sender: `broadcasters()` in `src/lib/tv.ts`. Keine Datenquelle, sondern feste Regel: Bundesliga Fr/Sa/Di/Mi Sky (WOW), So DAZN, Konferenz Sa 15:30 und englische Wochen DAZN; DFB-Pokal Sky + RTL+; Champions League DAZN (dienstags ein Spiel bei Prime Video); Supercup Sat.1 + Sky. Am 18.12.2026 gegen das DFB-Datencenter geprüft (14. und 15. Spieltag, alle 18 Spiele). Das Datencenter nennt nur Sky/DAZN, kein Free-TV, deshalb kein Abruf von dort.
+- Ausnahmen in `src/data/uebertragung.json`: `zusaetzlich` (Free-TV, `free: true`) oder `stattdessen` (z. B. Prime Video), je Datum und Wettbewerb. `gueltigBis` je Wettbewerb: danach zeigt die App keinen Sender, bis die Regel für die neue Saison geprüft ist (Champions-League-Rechte wechseln ab 2027/28).
+- Noch nicht angesetzte Bundesliga-Spieltage (alle Spiele zur gleichen Zeit, außer Spieltag 34) bekommen `provisional` und zeigen keinen Sender.
+- Angezeigt in der Spielzeile unter der Anstoßzeit, in den Details und auf Start unter dem Countdown.
+- `score()`: Bei laufenden Spielen zählt der höchste Stand aus Toren und Ergebnissen, weil ab der Pause nur der Halbzeitstand in `matchResults` stehen kann (nur simuliert geprüft).
 
 ## Arbeitsweise auf diesem PC (Windows)
 

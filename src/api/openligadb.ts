@@ -45,6 +45,8 @@ export type Match = {
   goals: Goal[]
   location: { locationCity: string | null; locationStadium: string | null } | null
   numberOfViewers: number | null
+  /** Von uns ergänzt: Termin nur vorläufig, der Spieltag ist noch nicht zeitgenau angesetzt */
+  provisional?: boolean
 }
 
 export type TableRow = {
@@ -66,6 +68,8 @@ export type Competition = {
   shortcut: string
   name: string
   short: string
+  /** Noch kürzer, für die schmale Spalte der Spielzeilen */
+  tag?: string
 }
 
 /**
@@ -76,7 +80,7 @@ export const COMPETITIONS: Competition[] = [
   { shortcut: 'bl1', name: 'Bundesliga', short: 'BL' },
   { shortcut: 'dfb', name: 'DFB-Pokal', short: 'Pokal' },
   { shortcut: 'ucl', name: 'Champions League', short: 'CL' },
-  { shortcut: 'BLSupercup', name: 'Supercup', short: 'Supercup' },
+  { shortcut: 'BLSupercup', name: 'Supercup', short: 'Supercup', tag: 'S-Cup' },
 ]
 
 export function competitionOf(shortcut: string): Competition {
@@ -102,6 +106,24 @@ async function getJson<T>(path: string): Promise<T> {
 
 const involvesBayern = (m: Match) => m.team1.teamId === BAYERN_ID || m.team2.teamId === BAYERN_ID
 
+const LAST_MATCHDAY = 34
+
+/**
+ * Noch nicht zeitgenau angesetzte Bundesliga-Spieltage erkennen: Dort haben alle Spiele dieselbe Anstoßzeit.
+ * Nur am letzten Spieltag ist das wirklich so.
+ */
+function markProvisional(matches: Match[]): Match[] {
+  const times = new Map<number, Set<string>>()
+  for (const m of matches) {
+    const day = m.group?.groupOrderID ?? 0
+    times.set(day, (times.get(day) ?? new Set()).add(m.matchDateTimeUTC))
+  }
+  return matches.map((m) => {
+    const day = m.group?.groupOrderID ?? 0
+    return !m.matchIsFinished && day !== LAST_MATCHDAY && times.get(day)?.size === 1 ? { ...m, provisional: true } : m
+  })
+}
+
 /** Alle Bayern-Spiele der Saison aus allen Wettbewerben, nach Datum sortiert. */
 export async function fetchBayernMatches(season = currentSeason()): Promise<Match[]> {
   const results = await Promise.allSettled(
@@ -110,7 +132,10 @@ export async function fetchBayernMatches(season = currentSeason()): Promise<Matc
   // Bundesliga muss klappen, die anderen Wettbewerbe sind optional.
   const bl = results[0]
   if (bl.status === 'rejected') throw bl.reason
-  const all = results.flatMap((r) => (r.status === 'fulfilled' && Array.isArray(r.value) ? r.value : []))
+  const all = results.flatMap((r, i) => {
+    if (r.status !== 'fulfilled' || !Array.isArray(r.value)) return []
+    return i === 0 ? markProvisional(r.value) : r.value
+  })
   return all
     .filter(involvesBayern)
     .sort((a, b) => a.matchDateTimeUTC.localeCompare(b.matchDateTimeUTC))

@@ -27,10 +27,29 @@ import {
 } from '../lib/match'
 import { matchScorers, type MatchScorer } from '../lib/kader'
 import { bayernIndex } from '../lib/season'
+import { broadcasters } from '../lib/tv'
 
 const WORD = { S: 'Sieg', U: 'Unentschieden', N: 'Niederlage' } as const
 const FIXTURES = 4
 const TEASER = 3
+
+/** Sender des nächsten oder laufenden Spiels in einer Zeile */
+function LiveOn({ match }: { match: Match }) {
+  const list = broadcasters(match)
+  if (list.length === 0) return null
+  return (
+    <p className="hero__tv">
+      Live bei{' '}
+      {list.map((b, i) => (
+        <Fragment key={b.name}>
+          {i > 0 && (i === list.length - 1 ? ' und ' : ', ')}
+          <b className={b.free ? 'hero__tv-free' : undefined}>{b.name}</b>
+          {list.length === 1 ? `, ${b.note}` : b.free || b.note === 'nur Konferenz' ? ` (${b.note})` : ''}
+        </Fragment>
+      ))}
+    </p>
+  )
+}
 
 /** Torschützen des laufenden Spiels, je Team unter dem Wappen */
 function LiveScorers({ match }: { match: Match }) {
@@ -96,6 +115,7 @@ function NextMatch({ match, now, onKickoff }: { match: Match; now: number; onKic
         {live && <LiveScorers match={match} />}
       </div>
       {!live && <Countdown to={date} onDone={onKickoff} />}
+      <LiveOn match={match} />
     </div>
   )
 }

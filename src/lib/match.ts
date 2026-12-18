@@ -26,6 +26,15 @@ export function isUpcoming(m: Match, now = Date.now()): boolean {
  * Spiels ohne Ergebnis zählt das letzte Tor.
  */
 export function score(m: Match): Score | undefined {
+  // Laufendes Spiel: Ab der Pause steht oft nur der Halbzeitstand in den Ergebnissen, dann zählen die Tore
+  if (!m.matchIsFinished && m.goals.length > 0) {
+    const total = (s: Score) => s.home + s.away
+    const states: Score[] = [
+      ...m.goals.map((g) => ({ home: g.scoreTeam1, away: g.scoreTeam2 })),
+      ...m.matchResults.map((r) => ({ home: r.pointsTeam1, away: r.pointsTeam2 })),
+    ]
+    return states.reduce((best, s) => (total(s) > total(best) ? s : best))
+  }
   if (m.matchResults.length > 0) {
     const r = [...m.matchResults].sort((a, b) => b.resultOrderID - a.resultOrderID)[0]
     const label = /elfmeter|verl/i.test(r.resultName) ? r.resultName : undefined

@@ -522,9 +522,19 @@ button {
   border-top: 1px solid var(--line);
 }
 
-.row--live {
+.row--live .row__main {
   background: var(--red-soft);
-  border-radius: var(--radius-s);
+}
+
+.row--live .row__main[aria-expanded='true'] {
+  margin-bottom: 12px;
+}
+
+/* Handy: ohne Punkt vor der Minute, damit die Vereinsnamen Platz haben */
+@container (max-width: 459.98px) {
+  .row__end .live::before {
+    display: none;
+  }
 }
 
 .row__main {
@@ -567,6 +577,38 @@ button {
 .row__when b {
   color: var(--text);
   font-weight: 600;
+}
+
+.row__tag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.row__tag .comp {
+  padding: 0 3px;
+}
+
+/* Pfeil an aufklappbaren Spielen: unten = zu, oben = offen */
+.row__chevron {
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+
+.row__main[aria-expanded='true'] .row__chevron {
+  border-color: var(--text);
+  transform: translateY(2px) rotate(225deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row__chevron {
+    transition: none;
+  }
 }
 
 .row__team {
@@ -693,42 +735,178 @@ button {
   }
 }
 
-.row__details {
-  padding: 0 2px 12px;
-  font-size: 0.88rem;
+/* Sender unter der Anstoßzeit */
+.row__score .row__tv {
+  color: var(--silver);
+  font-weight: 700;
 }
 
-.row__info {
+.row__score .row__tv--free {
+  color: var(--win);
+}
+
+.row__details {
+  padding: 2px 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.row__facts {
+  list-style: none;
+  margin: 0;
+  padding: 0 2px;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
-  color: var(--muted);
-  margin-bottom: 8px;
+  gap: 8px 18px;
+  font-size: 0.8rem;
 }
 
+.row__facts li {
+  display: flex;
+  flex-direction: column;
+}
+
+.row__facts b {
+  font-weight: 600;
+  color: var(--silver);
+}
+
+.row__facts span {
+  color: var(--muted);
+}
+
+/* Tore: links Heimteam, rechts Gastteam, Spielstand in der Mitte */
 .goals {
   list-style: none;
   margin: 0;
-  padding: 10px 12px;
+  padding: 10px 0;
   background: var(--surface-2);
   border-radius: var(--radius-s);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 10px;
 }
 
-.goals li {
+.goal {
   display: grid;
-  grid-template-columns: 36px 40px 1fr;
+  grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 0 8px;
 }
 
-.goals__min {
+.goal__who {
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.goal--home .goal__who {
+  grid-column: 1;
+  text-align: right;
+}
+
+.goal--away .goal__who {
+  grid-column: 3;
+}
+
+.goal__who b {
+  font-size: min(0.88rem, 4.3cqi);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--silver);
+}
+
+.goal__who small {
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
-.goals__score {
-  font-weight: 700;
+.goal__score {
+  grid-area: 1 / 2;
+  justify-self: center;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.goal--fcb .goal__who b {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.goal--fcb .goal__score {
+  color: var(--text);
+  background: var(--red);
+  border-radius: 6px;
+  padding: 2px 7px;
+}
+
+.goals__break {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.goals__break::before,
+.goals__break::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+
+/* Sender in den Spieldetails */
+.watch {
+  background: var(--surface-2);
+  border-radius: var(--radius-s);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.watch__title,
+.watch--open {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.watch ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.watch li {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  align-items: baseline;
+}
+
+.watch li b {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.watch li span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.watch .watch__free b,
+.watch .watch__free span {
+  color: var(--win);
 }
 
 /* ---------- Tabelle ---------- */
@@ -898,6 +1076,21 @@ button {
   font-size: 1rem;
 }
 
+/* Sender unter dem Countdown */
+.hero__tv {
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.hero__tv b {
+  color: var(--text);
+}
+
+.hero__tv .hero__tv-free {
+  color: var(--win);
+}
+
 .hero__mid {
   font-family: var(--font-display);
   font-weight: 600;
@@ -1028,9 +1221,17 @@ button {
   gap: 8px;
 }
 
+/* Handy: zwei Spieler nebeneinander. Die schmalen Spalten am PC bleiben darunter und einspaltig. */
+@container (min-width: 280px) {
+  .players {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+
 @container (min-width: 480px) {
   .players {
-    grid-template-columns: 1fr 1fr;
+    gap: 8px;
   }
 }
 
@@ -1687,14 +1888,109 @@ a.scorers__row:hover {
   font-weight: 700;
 }
 
-/* Handy: nächstes Spiel über die ganze Breite */
-.stat--next {
-  grid-column: 1 / -1;
+.stat__short {
+  display: none;
 }
 
-@container page (min-width: 760px) {
+/* Handy: schmale Leiste ohne Überschrift, das nächste Spiel steht als Zeile darunter */
+@container page (max-width: 759.98px) {
+  /* nur optisch ausgeblendet, Vorleseprogramme brauchen die Überschrift */
+  .tile--stats > .tile__head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 0;
+  }
+
+  .stat {
+    flex: 1 1 auto;
+    background: none;
+    border-radius: 0;
+    border-left: 1px solid var(--line);
+    padding: 0 0 0 10px;
+    gap: 2px;
+  }
+
+  .stat:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .stat b {
+    font-size: 1.2rem;
+    white-space: nowrap;
+  }
+
+  .stat span {
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .stat--word b {
+    font-size: 0.95rem;
+    line-height: 1.39;
+  }
+
+  .stat .stat__long,
+  .stat br {
+    display: none;
+  }
+
+  .stat .stat__short {
+    display: inline;
+  }
+
   .stat--next {
-    grid-column: auto;
+    flex: 1 0 100%;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 10px 0 0;
+  }
+
+  .stat--next b {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.92rem;
+    white-space: normal;
+    text-align: right;
+  }
+
+  .stat--next span {
+    font-size: 0.85rem;
+  }
+
+  .stat--live {
+    box-shadow: none;
+  }
+
+  /* Supercup: vier Angaben mit Wörtern, deshalb kleiner */
+  .stats--words .stat {
+    padding-right: 6px;
+  }
+
+  .stats--words .stat:not(:first-child) {
+    padding-left: 8px;
+  }
+
+  .stats--words .stat:last-child {
+    padding-right: 0;
+  }
+
+  .stats--words .stat b {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    letter-spacing: -0.02em;
   }
 }
 
@@ -1912,9 +2208,42 @@ a.scorers__row:hover {
   gap: 7px;
 }
 
-/* Kader: Spielerkarten in den Positionskacheln einspaltig, Nachwuchs breit */
-.lay .tile.pos .players {
-  grid-template-columns: minmax(0, 1fr);
+/* Handy: kompakte Karten; Zahl und „Tore“ stehen mittig auf der Höhe von Vor- und Nachname */
+@container (min-width: 280px) and (max-width: 479.98px) {
+  .player {
+    gap: 5px;
+    padding: 9px 6px;
+    height: 100%;
+  }
+
+  .player__nr {
+    font-size: 1.05rem;
+    min-width: 27px;
+  }
+
+  .player__name {
+    font-size: min(0.92rem, 4.5cqi);
+    letter-spacing: -0.02em;
+  }
+
+  .player__name--long {
+    font-size: 4.25cqi;
+    letter-spacing: -0.03em;
+  }
+
+  .player__name--xlong {
+    font-size: 3.9cqi;
+    letter-spacing: -0.04em;
+  }
+
+  .player__meta {
+    font-size: 0.75rem;
+  }
+
+  .player__goals {
+    font-size: 0.95rem;
+    min-width: 26px;
+  }
 }
 
 @container (min-width: 700px) {

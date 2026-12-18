@@ -11,13 +11,15 @@ const goalsWord = (n: number) => (n === 1 ? 'Tor' : 'Tore')
 /** Kompakte Spielerkarte: Vorname klein, Nachname fett, damit alle Karten gleich hoch sind */
 function PlayerCard({ player, goals }: { player: Player; goals: number }) {
   const { first, last } = splitName(player.name)
+  // Auf dem Handy teilen sich langer Nachname und Tore die Zeile, dann etwas kleinere Schrift
+  const size = goals > 0 && last.length >= 12 ? ' player__name--xlong' : goals > 0 && last.length >= 9 ? ' player__name--long' : ''
   return (
     <li>
       <Link to={`/kader/${player.slug}`} className={`player ${posClass(player.position)}`}>
         <span className="player__nr">{player.nummer}</span>
         <span className="player__body">
           <span className="player__meta">{first || '\u00A0'}</span>
-          <span className="player__name">{last}</span>
+          <span className={`player__name${size}`}>{last}</span>
         </span>
         {goals > 0 && (
           <span className="player__goals" title={`${goals} ${goalsWord(goals)} in dieser Saison`}>

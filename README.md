@@ -39,3 +39,4 @@ npm run dev
 | 5d | Live-Ansicht: Tabelle lädt mit (v0.6.3), Torschützen unter den Wappen (v0.6.4) | fertig |
 | 5e | Feinschliff: Vereinsnamen ohne Wortumbruch, laufendes Spiel auf „Saison“, bessere Lesbarkeit (v0.6.5) | fertig |
 | 5f | Home-Bildschirm: Statusleiste wie bei der Bücher App, gegen die unscharfe Kopfzeile (v0.6.6) | fertig |
+| 5g | Handy: Kader zweispaltig, Kennzahlen als schmale Leiste, Pfeil an aufklappbaren Spielen; Spieldetails nach Mannschaft, Sender/Streamer (v0.6.7) | fertig |

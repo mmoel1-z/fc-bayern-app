@@ -26,7 +26,8 @@ const PREVIEW_MATCHES = 8
 const PREVIEW_TABLE = 8
 
 type Comp = { id: string; name: string }
-type Stat = { value: ReactNode; label: string; cls?: string }
+/** short: kürzere Beschriftung für die schmale Leiste auf dem Handy */
+type Stat = { value: ReactNode; label: string; short?: string; cls?: string }
 
 /** Auswahl oben; ein zweiter Klick auf den gewählten Wettbewerb hebt die Auswahl auf. */
 function CompSelect({ comps, selected, status, onSelect }: {
@@ -100,8 +101,7 @@ function stats(id: string, list: Match[], now: number, bl?: TableRow[], ucl?: Ta
   const next: Stat = running ? {
     value: (
       <>
-        {bayernScore(running)}
-        <br />
+        {bayernScore(running)} <br />
         {vs(running)}
       </>
     ),
@@ -110,8 +110,7 @@ function stats(id: string, list: Match[], now: number, bl?: TableRow[], ucl?: Ta
   } : {
     value: coming ? (
       <>
-        {dayLabel(kickoff(coming), now)} {formatTime(kickoff(coming))}
-        <br />
+        {dayLabel(kickoff(coming), now)} {formatTime(kickoff(coming))} <br />
         {vs(coming)}
       </>
     ) : (
@@ -120,13 +119,13 @@ function stats(id: string, list: Match[], now: number, bl?: TableRow[], ucl?: Ta
     label: 'Nächstes Spiel',
     cls: 'stat--next',
   }
-  const bilanz = (w: number, d: number, l: number): Stat => ({ value: `${w}-${d}-${l}`, label: 'Siege, Remis, Niederlagen' })
+  const bilanz = (w: number, d: number, l: number): Stat => ({ value: `${w}-${d}-${l}`, label: 'Siege, Remis, Niederlagen', short: 'S-U-N' })
   const table = id === 'bl1' ? bl : id === 'ucl' ? ucl : undefined
   const idx = bayernIndex(table)
   if (table && idx >= 0) {
     const t = table[idx]
     return [
-      { value: `${idx + 1}.`, label: id === 'ucl' ? 'Platz in der Ligaphase' : 'Platz' },
+      { value: `${idx + 1}.`, label: id === 'ucl' ? 'Platz in der Ligaphase' : 'Platz', short: 'Platz' },
       { value: t.points, label: 'Punkte' },
       { value: `${t.goals}:${t.opponentGoals}`, label: 'Tore' },
       bilanz(t.won, t.draw, t.lost),
@@ -156,15 +155,23 @@ function stats(id: string, list: Match[], now: number, bl?: TableRow[], ucl?: Ta
   ]
 }
 
+/** Kennzahlen: am PC Kacheln mit Überschrift, auf dem Handy eine schmale Leiste ohne Überschrift */
 function Overview({ comp, list, now, bl, ucl }: { comp: Comp; list: Match[]; now: number; bl?: TableRow[]; ucl?: TableRow[] }) {
   const items = stats(comp.id, list, now, bl, ucl)
   return (
-    <Tile title="Auf einen Blick" sub={comp.name} className="full">
-      <div className="stats" style={{ '--n': items.length } as CSSProperties}>
+    <Tile title="Auf einen Blick" sub={comp.name} className="full tile--stats">
+      <div className={`stats${items.some((s) => s.cls?.includes('stat--next')) ? '' : ' stats--words'}`} style={{ '--n': items.length } as CSSProperties}>
         {items.map((s) => (
           <div key={s.label} className={`stat ${s.cls ?? ''}`.trim()}>
             <b>{s.value}</b>
-            <span>{s.label}</span>
+            {s.short && s.short !== s.label ? (
+              <>
+                <span className="stat__long">{s.label}</span>
+                <span className="stat__short">{s.short}</span>
+              </>
+            ) : (
+              <span>{s.label}</span>
+            )}
           </div>
         ))}
       </div>

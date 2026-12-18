@@ -1,0 +1,7 @@
+{
+  "stand": "2026-12-18",
+  "gueltigBis": { "bl1": "2029-06-30", "dfb": "2027-06-30", "ucl": "2027-06-30", "blsupercup": "2027-06-30" },
+  "ausnahmen": [
+    { "datum": "2027-02-03", "wettbewerb": "dfb", "zusaetzlich": [{ "name": "RTL", "note": "Free-TV", "free": true }] }
+  ]
+}

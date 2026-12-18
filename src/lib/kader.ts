@@ -124,6 +124,43 @@ export function splitName(name: string): { first: string; last: string } {
   return /^kim$/i.test(head) ? { first: tail, last: head } : { first: head, last: tail }
 }
 
+export type MatchGoal = {
+  id: number
+  /** Team, für das das Tor zählt */
+  forTeam1: boolean
+  /** Name wie im Kader, sonst wie in der OpenLigaDB; leer, solange er fehlt */
+  name: string
+  minute: number | null
+  home: number
+  away: number
+  isPenalty: boolean
+  isOwnGoal: boolean
+}
+
+/** Alle Tore eines Spiels der Reihe nach, mit Team und vollem Namen der Bayern-Spieler */
+export function matchGoals(m: Match): MatchGoal[] {
+  const bayernHome = m.team1.teamId === BAYERN_ID
+  const goals = [...m.goals].sort((a, b) => a.scoreTeam1 + a.scoreTeam2 - (b.scoreTeam1 + b.scoreTeam2))
+  let prev1 = 0
+  return goals.map((g) => {
+    const forTeam1 = g.scoreTeam1 > prev1
+    prev1 = g.scoreTeam1
+    // Nur Bayern-Spieler im Kader suchen, sonst träfe z. B. ein gegnerischer "Brown" Nathaniel Brown
+    const byBayern = (forTeam1 === bayernHome) !== g.isOwnGoal
+    const raw = g.goalGetterName?.trim() ?? ''
+    return {
+      id: g.goalID,
+      forTeam1,
+      name: (raw && byBayern && findPlayer(raw)?.name) || raw,
+      minute: g.matchMinute,
+      home: g.scoreTeam1,
+      away: g.scoreTeam2,
+      isPenalty: g.isPenalty,
+      isOwnGoal: g.isOwnGoal,
+    }
+  })
+}
+
 /**
  * Torschützen eines Spiels, getrennt nach dem Team, für das das Tor zählt
  * (Eigentore stehen also beim Gegner des Schützen). Mehrere Tore eines
@@ -131,23 +168,15 @@ export function splitName(name: string): { first: string; last: string } {
  */
 export function matchScorers(m: Match): { team1: MatchScorer[]; team2: MatchScorer[] } {
   const out = { team1: [] as MatchScorer[], team2: [] as MatchScorer[] }
-  const bayernHome = m.team1.teamId === BAYERN_ID
-  const goals = [...m.goals].sort((a, b) => a.scoreTeam1 + a.scoreTeam2 - (b.scoreTeam1 + b.scoreTeam2))
-  let prev1 = 0
-  for (const g of goals) {
-    const forTeam1 = g.scoreTeam1 > prev1
-    prev1 = g.scoreTeam1
-    // Nur Bayern-Spieler im Kader suchen, sonst träfe z. B. ein gegnerischer "Brown" Nathaniel Brown
-    const byBayern = (forTeam1 === bayernHome) !== g.isOwnGoal
-    const raw = g.goalGetterName?.trim() ?? ''
-    const name = raw ? splitName((byBayern && findPlayer(raw)?.name) || raw).last : 'Tor'
-    const key = raw ? `${normalize(raw)}-${g.isOwnGoal}` : String(g.goalID)
+  for (const g of matchGoals(m)) {
+    const name = g.name ? splitName(g.name).last : 'Tor'
+    const key = g.name ? `${normalize(g.name)}-${g.isOwnGoal}` : String(g.id)
     const note = g.isOwnGoal ? ' (ET)' : g.isPenalty ? ' (E)' : ''
-    const text = `${g.matchMinute != null ? `${g.matchMinute}'` : ''}${note}`.trim()
-    const list = forTeam1 ? out.team1 : out.team2
+    const text = `${g.minute != null ? `${g.minute}'` : ''}${note}`.trim()
+    const list = g.forTeam1 ? out.team1 : out.team2
     const entry = list.find((e) => e.key === key)
-    if (entry) entry.goals.push({ id: g.goalID, text })
-    else list.push({ key, name, goals: [{ id: g.goalID, text }] })
+    if (entry) entry.goals.push({ id: g.id, text })
+    else list.push({ key, name, goals: [{ id: g.id, text }] })
   }
   return out
 }
