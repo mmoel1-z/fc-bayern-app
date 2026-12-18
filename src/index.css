@@ -1240,3 +1240,82 @@ a.scorers__row:hover {
   font-weight: 600;
   text-align: right;
 }
+
+/* ---------- News ---------- */
+
+.chips__sep {
+  flex-shrink: 0;
+  width: 1px;
+  margin: 4px 2px;
+  background: var(--line);
+}
+
+.news {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.news__item + .news__item {
+  border-top: 1px solid var(--line);
+}
+
+.news__link {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 11px 2px;
+  text-decoration: none;
+  border-radius: var(--radius-s);
+}
+
+.news__link:hover {
+  background: rgb(255 255 255 / 3%);
+}
+
+.news__link:visited .news__title {
+  color: var(--muted);
+}
+
+.news__title {
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.news__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.news__source {
+  font-weight: 700;
+  color: var(--silver);
+}
+
+.tag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+}
+
+.tag--free {
+  color: var(--win);
+  border-color: rgb(63 191 127 / 45%);
+}
+
+.tag--pay {
+  color: var(--loss);
+  border-color: rgb(255 93 115 / 45%);
+}
+
+.tag--unknown {
+  color: var(--muted);
+}

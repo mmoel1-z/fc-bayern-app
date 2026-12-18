@@ -25,3 +25,6 @@ dist-ssr
 
 # Lokale Claude-Einstellungen
 .claude/settings.local.json
+
+# News werden in der Action abgerufen (lokal: npm run news)
+public/data/news.json

@@ -5,7 +5,7 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Mar
 - Live: https://mmoel1-z.github.io/fc-bayern-app/
 - Repo: https://github.com/mmoel1-z/fc-bayern-app (öffentlich, Branch `main`, jeder Push deployt automatisch über `.github/workflows/deploy.yml`)
 
-## Stand (18.12.2026, Version 0.4.0)
+## Stand (18.12.2026, Version 0.5.0)
 
 | Phase | Inhalt | Stand |
 |---|---|---|
@@ -13,19 +13,20 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Mar
 | 2 | Spiele, Ergebnisse, Tabelle live aus OpenLigaDB | fertig |
 | 2b | Design Variante D, Seite „Saison“ (Spiele + Tabelle als zwei Kacheln) | fertig |
 | 3 | Kader + Spielerprofile, Torschützen | fertig |
-| 4 | News-Feed per GitHub Action | **offen, als Nächstes** |
+| 4 | News-Feed per GitHub Action, Paywall-Angabe pro Artikel | fertig |
 
 Offene Punkte:
 - Live-Modus (minütliches Nachladen, geschätzte Spielminute in `src/lib/match.ts`) ist noch nie in einem echten Spiel getestet worden.
-- Kader in `src/data/kader.json` muss bei Transfers von Hand gepflegt werden (Quellen: DFB-Datencenter, Wikipedia).
+- Kader in `src/data/kader.json` muss bei Transfers von Hand gepflegt werden (Quellen: DFB-Datencenter, Wikipedia). Die Kadernamen dienen auch dem Bayern-Filter der News.
+- GitHub schaltet den Zeitplan der Action nach 60 Tagen ohne Aktivität im Repo ab; dann unter Actions wieder einschalten.
 
-## Plan für Phase 4 (News)
+## News (Phase 4)
 
-- GitHub Action mit Zeitplan (alle 30 Min.) holt RSS-Feeds zum FC Bayern und schreibt `public/data/news.json` (nur Titel, Link, Datum, Quelle – keine Artikeltexte, wegen Urheberrecht).
-- Der Browser lädt RSS fremder Seiten wegen CORS nicht direkt, deshalb der Umweg über die Action.
-- News-Seite `src/pages/News.tsx` (ersetzt den Platzhalter) und die neuesten Meldungen auf der Startseite.
-- Feeds vorher prüfen, ob sie existieren und Bayern-bezogen sind (z. B. kicker, Sportschau, tz/Abendzeitung).
-- Bei geplanten Actions: der Deploy-Workflow muss nach dem Commit der Action laufen (z. B. Commit mit Token oder `workflow_run`/gleicher Job).
+- `scripts/fetch-news.mjs` (lokal: `npm run news`) holt die Feeds und schreibt `public/data/news.json` (nicht eingecheckt, `.gitignore`). Nur Titel, Link, Datum, Quelle, `paywall` (true/false/null) – keine Artikeltexte, wegen Urheberrecht.
+- Quellen: kicker-Bayern-Feed, Abendzeitung (FC Bayern), tz (FC Bayern), Spiegel (Thema Bayern München), Mia san rot. kicker und Spiegel enthalten auch Allgemeines und werden nach Bayern-Bezug gefiltert (Vereinsbegriffe + Kadernamen). Geprüft und verworfen: Merkur (wie tz), fcbinside (zu viele Klickmeldungen), Google News, Sportschau/SZ/Transfermarkt (kein Bayern-Feed), fcbayern.com/Sport1/Zeit/BR24 (kein nutzbarer Feed).
+- Paywall: Für jeden neuen Artikel wird einmal die Seite geladen. Spiegel: Objekt `"paywall":{"attributes":{… "is_active"}` (die Strukturdaten sagen bei Spiegel immer „nicht frei“). Abendzeitung/tz: `isAccessibleForFree`. Mia san rot hat keine Paywall. kicker blockt Artikelabrufe (CloudFront-Browserprüfung) → immer „Unklar“; nicht umgehen.
+- Ablauf: Kein Commit durch die Action. `deploy.yml` läuft bei Push und per Zeitplan (`7,37 * * * *`), ruft die News ab und veröffentlicht beim Zeitplan nur bei geänderten Meldungen oder neuem Commit (`commit` steht in news.json). Der vorherige Stand inkl. Paywall-Angaben kommt von der Live-Seite (`NEWS_PREVIOUS_URL`).
+- Oberfläche: `src/pages/News.tsx` (Filter „Nur frei“ und Quelle), Kachel „Neueste Meldungen“ auf der Startseite, gemeinsame Liste `src/components/NewsList.tsx`.
 
 ## Technik
 

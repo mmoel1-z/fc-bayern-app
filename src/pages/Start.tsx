@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom'
 import { useBayernMatches, useTable } from '../api/hooks'
+import { useNews } from '../api/news'
 import { useNow } from '../api/useData'
 import { BAYERN_ID, competitionOf, type Match } from '../api/openligadb'
 import Countdown from '../components/Countdown'
 import Crest from '../components/Crest'
 import LeagueTable from '../components/LeagueTable'
 import MatchRow from '../components/MatchRow'
+import NewsList from '../components/NewsList'
 import { ErrorBox, Skeleton } from '../components/Status'
 import { dayLabel, formatTime, isLive, kickoff, liveMinute, opponent, outcome, score, teamLabel } from '../lib/match'
 
@@ -70,6 +72,35 @@ function TableExcerpt() {
   )
 }
 
+const TEASER = 5
+
+function LatestNews({ now }: { now: number }) {
+  const { data, error, loading, reload } = useNews()
+  return (
+    <section className="tile" aria-labelledby="t-news">
+      <div className="tile__head">
+        <h2 className="tile__title" id="t-news">
+          Neueste Meldungen
+        </h2>
+      </div>
+      {loading && !data && <Skeleton rows={TEASER} label="Lade News" />}
+      {error && !data && <ErrorBox error={error} onRetry={reload} offline="Keine Verbindung." />}
+      {data && (
+        <>
+          {data.items.length > 0 ? (
+            <NewsList items={data.items.slice(0, TEASER)} sources={data.sources} now={now} />
+          ) : (
+            <p className="empty">Gerade keine Meldungen.</p>
+          )}
+          <Link to="/news" className="more">
+            Alle News
+          </Link>
+        </>
+      )}
+    </section>
+  )
+}
+
 export default function Start() {
   const { data, error, loading, reload } = useBayernMatches()
   const now = useNow()
@@ -82,67 +113,66 @@ export default function Start() {
   return (
     <section className="page">
       <h1 className="visually-hidden">FC Bayern Fan-App</h1>
-      {loading && !data && <Skeleton rows={6} label="Lade Spiele" />}
-      {error && !data && <ErrorBox error={error} onRetry={reload} />}
-
-      {data && (
-        <div className="split">
-          <div className="stack">
-            {next ? (
+      <div className="split">
+        <div className="stack">
+          {loading && !data && <Skeleton rows={6} label="Lade Spiele" />}
+          {error && !data && <ErrorBox error={error} onRetry={reload} />}
+          {data &&
+            (next ? (
               <Hero match={next} now={now} onKickoff={reload} />
             ) : (
               <section className="tile">
                 <p className="empty">Aktuell ist kein weiteres Spiel angesetzt.</p>
               </section>
-            )}
-            <TableExcerpt />
-          </div>
-
-          <div className="stack">
-            {last && (
-              <section className="tile" aria-labelledby="t-letztes">
-                <div className="tile__head">
-                  <h2 className="tile__title" id="t-letztes">
-                    Letztes Spiel
-                  </h2>
-                  {lastResult && <span className="tile__sub">{WORD[lastResult]}</span>}
-                </div>
-                <ul className="rows">
-                  <MatchRow match={last} />
-                </ul>
-              </section>
-            )}
-            {form.length > 0 && (
-              <section className="tile" aria-labelledby="t-form">
-                <div className="tile__head">
-                  <h2 className="tile__title" id="t-form">
-                    Form
-                  </h2>
-                  <span className="tile__sub">letzte {form.length} Spiele</span>
-                </div>
-                <ol className="form">
-                  {form.map((m) => {
-                    const r = outcome(m)!
-                    const s = score(m)
-                    return (
-                      <li key={m.matchID} className="form__item">
-                        <span className={`res res--${r} res--big`}>{r}</span>
-                        <span className="form__label" title={`${teamLabel(m.team1)} ${s?.home}:${s?.away} ${teamLabel(m.team2)}`}>
-                          {teamLabel(opponent(m))}
-                          <span className="visually-hidden">
-                            {', '}
-                            {s ? `${s.home}:${s.away}` : ''} {WORD[r]}
-                          </span>
-                        </span>
-                      </li>
-                    )
-                  })}
-                </ol>
-              </section>
-            )}
-          </div>
+            ))}
+          {data && <TableExcerpt />}
         </div>
-      )}
+
+        <div className="stack">
+          {last && (
+            <section className="tile" aria-labelledby="t-letztes">
+              <div className="tile__head">
+                <h2 className="tile__title" id="t-letztes">
+                  Letztes Spiel
+                </h2>
+                {lastResult && <span className="tile__sub">{WORD[lastResult]}</span>}
+              </div>
+              <ul className="rows">
+                <MatchRow match={last} />
+              </ul>
+            </section>
+          )}
+          {form.length > 0 && (
+            <section className="tile" aria-labelledby="t-form">
+              <div className="tile__head">
+                <h2 className="tile__title" id="t-form">
+                  Form
+                </h2>
+                <span className="tile__sub">letzte {form.length} Spiele</span>
+              </div>
+              <ol className="form">
+                {form.map((m) => {
+                  const r = outcome(m)!
+                  const s = score(m)
+                  return (
+                    <li key={m.matchID} className="form__item">
+                      <span className={`res res--${r} res--big`}>{r}</span>
+                      <span className="form__label" title={`${teamLabel(m.team1)} ${s?.home}:${s?.away} ${teamLabel(m.team2)}`}>
+                        {teamLabel(opponent(m))}
+                        <span className="visually-hidden">
+                          {', '}
+                          {s ? `${s.home}:${s.away}` : ''} {WORD[r]}
+                        </span>
+                      </span>
+                    </li>
+                  )
+                })}
+              </ol>
+            </section>
+          )}
+          <LatestNews now={now} />
+        </div>
+      </div>
     </section>
   )
 }

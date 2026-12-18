@@ -3,6 +3,9 @@ name: Auf GitHub Pages veröffentlichen
 on:
   push:
     branches: [main]
+  # News alle 30 Minuten abrufen (nicht zur vollen/halben Stunde, da ist GitHub oft überlastet)
+  schedule:
+    - cron: '7,37 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -17,20 +20,39 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.check.outputs.deploy }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
           cache: npm
-      - run: npm ci
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v5
+
+      # Schreibt public/data/news.json; der vorherige Stand kommt von der Live-Seite
+      - name: News abrufen
+        id: news
+        run: node scripts/fetch-news.mjs
+        env:
+          NEWS_PREVIOUS_URL: https://mmoel1-z.github.io/fc-bayern-app/data/news.json
+
+      # Beim Zeitplan nur veröffentlichen, wenn es neue Meldungen oder neuen Code gibt
+      - name: Veröffentlichen nötig?
+        id: check
+        run: echo "deploy=${{ github.event_name != 'schedule' || steps.news.outputs.changed == 'true' }}" >> "$GITHUB_OUTPUT"
+
+      - if: steps.check.outputs.deploy == 'true'
+        run: npm ci
+      - if: steps.check.outputs.deploy == 'true'
+        run: npm run build
+      - if: steps.check.outputs.deploy == 'true'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
     needs: build
+    if: needs.build.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
