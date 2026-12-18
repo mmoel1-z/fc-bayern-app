@@ -5,7 +5,7 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Mar
 - Live: https://mmoel1-z.github.io/fc-bayern-app/
 - Repo: https://github.com/mmoel1-z/fc-bayern-app (öffentlich, Branch `main`, jeder Push deployt automatisch über `.github/workflows/deploy.yml`)
 
-## Stand (18.12.2026, Version 0.6.7)
+## Stand (18.12.2026, Version 0.6.8)
 
 | Phase | Inhalt | Stand |
 |---|---|---|
@@ -20,6 +20,7 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie). Sprache mit Mar
 | 5e | Feinschliff „Paket A“ aus der Frontend-Bewertung (v0.6.5) | fertig |
 | 5f | Statusleiste wie bei der Bücher App (v0.6.6) | fertig, auf dem iPhone bestätigt |
 | 5g | Feinschliff „Paket B“: Kader zweispaltig, Kennzahlen-Leiste, Pfeil; Spieldetails D1 und Streamer (v0.6.7) | fertig |
+| 5h | Feinschliff „Paket C“: Torschützen beim letzten Spiel, weniger Kästen in Kästen (v0.6.8) | fertig |
 
 Offene Punkte:
 - Live-Modus (minütliches Nachladen, geschätzte Spielminute in `src/lib/match.ts`): Spielstand und Spielminute hat Marcel beim Bremen-Spiel am 18.12.2026 auf dem iPhone bestätigt. Seit 0.6.3 lädt auch die Tabelle auf der Startseite jede Minute mit (am laufenden Spiel geprüft).
@@ -57,7 +58,7 @@ Offene Punkte:
 - Kein Backend. Appwrite wird bewusst nicht genutzt: Free-Plan erlaubt nur 2 Projekte, beide belegt (Kaffee App, Bücher App).
 - Daten: OpenLigaDB (`src/api/openligadb.ts`), FC Bayern = Team-ID 40. Wettbewerbe: `bl1`, `dfb`, `ucl`, `BLSupercup` (nicht `ucl2026`, das ist eine leere Doppel-Liga).
 - `src/api/useData.ts`: Laden mit Zwischenspeicher (5 Min.) und optionalem Nachladen; `useNow()` für Zeitabhängiges im Render.
-- Torschützen in der Live-Ansicht (Start): `matchScorers()` in `src/lib/kader.ts`, Anzeige `LiveScorers` in `Start.tsx`. Nur Nachnamen, mehrere Tore in einem Eintrag, (E) = Elfmeter, (ET) = Eigentor (steht beim Team, für das es zählt), fehlt der Name noch: „Tor“. Im Kader wird nur bei Bayern-Schützen gesucht. Tore trägt die OpenLigaDB von Hand ein, sie kommen teils einige Minuten verspätet (18.12.2026: rund 5 Min.).
+- Torschützen in der Live-Ansicht (Start): `matchScorers()` in `src/lib/kader.ts`, Anzeige `Scorers` in `Start.tsx`. Nur Nachnamen, mehrere Tore in einem Eintrag, (E) = Elfmeter, (ET) = Eigentor (steht beim Team, für das es zählt), fehlt der Name noch: „Tor“. Im Kader wird nur bei Bayern-Schützen gesucht. Tore trägt die OpenLigaDB von Hand ein, sie kommen teils einige Minuten verspätet (18.12.2026: rund 5 Min.).
 - `src/lib/kader.ts`: ordnet OpenLigaDB-Torschützen („M. Olise“) Kaderspielern zu; welches Team getroffen hat, wird am Spielstand abgelesen, nicht an `scoringTeamId`.
 
 ## Design (Variante D, von Marcel gewählt)
@@ -99,8 +100,9 @@ Paket B (0.6.7, Entwurf mit Varianten in `design/paket-b.html`, nicht eingecheck
 - „Auf einen Blick“ unter 760 px: schmale Leiste ohne sichtbare Überschrift, nächstes bzw. laufendes Spiel als Zeile darunter, kurze Beschriftungen über `short` in `stats()`. Am PC unverändert mit Überschrift und Kacheln.
 - Pfeil (`.row__chevron`) links neben dem Wettbewerb, nur an aufklappbaren Spielen, auch am PC. Supercup heißt in den Spielzeilen „S-Cup“ (`tag` in `COMPETITIONS`), weil das lange Schild an den Vereinsnamen stieß.
 
-Vorgeschlagen, noch nicht freigegeben (11 erst als Entwurf zeigen):
-- Paket C: 10 Torschützen auch beim „Letzten Spiel“ auf Start, 11 weniger Kacheln in Kacheln.
+Paket C (0.6.8, Entwurf mit Varianten in `design/paket-c.html`, nicht eingecheckt; Marcel wählte T1, W2):
+- Torschützen beim „Letzten Spiel“ auf Start wie in der Live-Ansicht unter dem Wappen (`Scorers` in `Start.tsx`, für beide).
+- Keine Kästen mehr in Kacheln: „Mehr“-Knöpfe (`.more`) sind die letzte Zeile der Kachel mit Pfeil (rechts = andere Seite, unten/oben = auf-/zuklappen über `aria-expanded`), Tore und Sender in den Spieldetails ohne Fläche, Medaillen der Torschützen und „Auf einen Blick“ am PC mit Trennlinien. Die Spielerkarten im Kader bleiben (Marcels Wahl K1).
 
 Testen: Viele Seitenaufrufe hintereinander lösen bei der OpenLigaDB HTTP 429 aus, dann etwa eine Minute warten.
 

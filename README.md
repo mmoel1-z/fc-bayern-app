@@ -40,3 +40,4 @@ npm run dev
 | 5e | Feinschliff: Vereinsnamen ohne Wortumbruch, laufendes Spiel auf „Saison“, bessere Lesbarkeit (v0.6.5) | fertig |
 | 5f | Home-Bildschirm: Statusleiste wie bei der Bücher App, gegen die unscharfe Kopfzeile (v0.6.6) | fertig |
 | 5g | Handy: Kader zweispaltig, Kennzahlen als schmale Leiste, Pfeil an aufklappbaren Spielen; Spieldetails nach Mannschaft, Sender/Streamer (v0.6.7) | fertig |
+| 5h | Torschützen auch beim letzten Spiel, weniger Kästen in den Kacheln (v0.6.8) | fertig |

@@ -51,8 +51,8 @@ function LiveOn({ match }: { match: Match }) {
   )
 }
 
-/** Torschützen des laufenden Spiels, je Team unter dem Wappen */
-function LiveScorers({ match }: { match: Match }) {
+/** Torschützen des laufenden oder letzten Spiels, je Team unter dem Wappen */
+function Scorers({ match }: { match: Match }) {
   const { team1, team2 } = matchScorers(match)
   if (team1.length + team2.length === 0) return null
   const list = (scorers: MatchScorer[], team: Match['team1']) => (
@@ -112,7 +112,7 @@ function NextMatch({ match, now, onKickoff }: { match: Match; now: number; onKic
         {team(match.team1)}
         <div className="hero__mid">{live && s ? `${s.home}:${s.away}` : 'vs'}</div>
         {team(match.team2)}
-        {live && <LiveScorers match={match} />}
+        {live && <Scorers match={match} />}
       </div>
       {!live && <Countdown to={date} onDone={onKickoff} />}
       <LiveOn match={match} />
@@ -120,7 +120,7 @@ function NextMatch({ match, now, onKickoff }: { match: Match; now: number; onKic
   )
 }
 
-/** Letztes Spiel in einer Zeile: Datum und Wettbewerb oben, darunter Teams und Ergebnis */
+/** Letztes Spiel in einer Zeile: Datum und Wettbewerb oben, darunter Teams, Ergebnis und Torschützen */
 function LastMatch({ match }: { match: Match }) {
   const comp = competitionOf(match.leagueShortcut)
   const s = score(match)
@@ -147,6 +147,7 @@ function LastMatch({ match }: { match: Match }) {
           {r && <span className="visually-hidden">, {WORD[r]}</span>}
         </div>
         {team(match.team2)}
+        <Scorers match={match} />
       </div>
     </div>
   )

@@ -307,22 +307,47 @@ button {
   font-weight: 600;
 }
 
+/* „Mehr“ als letzte Zeile der Kachel: Pfeil nach rechts = andere Seite, nach unten/oben = hier auf- und zuklappen */
 .more {
-  display: block;
-  text-align: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  text-align: left;
   text-decoration: none;
   font-weight: 600;
   font-size: 0.88rem;
   border: 0;
-  background: var(--surface-2);
-  color: var(--text);
-  padding: 10px;
-  border-radius: var(--radius-s);
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--silver);
+  /* Tippfläche reicht bis zum unteren Rand der Kachel */
+  padding: 14px 2px 12px;
+  margin-bottom: -12px;
   cursor: pointer;
 }
 
 .more:hover {
-  background: #343941;
+  color: var(--text);
+}
+
+.more::after {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 4px 0 10px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+a.more::after {
+  transform: rotate(-45deg);
+}
+
+.more[aria-expanded='true']::after {
+  transform: translateY(2px) rotate(225deg);
 }
 
 .button {
@@ -780,9 +805,7 @@ button {
 .goals {
   list-style: none;
   margin: 0;
-  padding: 10px 0;
-  background: var(--surface-2);
-  border-radius: var(--radius-s);
+  padding: 2px 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -864,9 +887,7 @@ button {
 
 /* Sender in den Spieldetails */
 .watch {
-  background: var(--surface-2);
-  border-radius: var(--radius-s);
-  padding: 10px 12px;
+  padding: 0 2px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1643,6 +1664,10 @@ a.scorers__row:hover {
   gap: 10px;
 }
 
+.last .scored {
+  margin: 0 -8px;
+}
+
 .last__team {
   display: flex;
   flex-direction: column;
@@ -1827,8 +1852,6 @@ a.scorers__row:hover {
 /* Saison: Kennzahlen */
 .stats {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
 }
 
 @container page (min-width: 760px) {
@@ -1837,14 +1860,19 @@ a.scorers__row:hover {
   }
 }
 
+/* Kennzahlen als Leiste mit Trennlinien */
 .stat {
-  background: var(--surface-2);
-  border-radius: var(--radius-s);
-  padding: 12px 14px;
+  border-left: 1px solid var(--line);
+  padding: 2px 18px;
   display: flex;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
+}
+
+.stat:first-child {
+  border-left: 0;
+  padding-left: 2px;
 }
 
 .stat b {
@@ -1879,10 +1907,6 @@ a.scorers__row:hover {
 }
 
 /* Laufendes Spiel in den Kennzahlen */
-.stat--live {
-  box-shadow: inset 0 0 0 1px var(--red);
-}
-
 .stat--live span {
   color: var(--loss);
   font-weight: 700;
@@ -1911,15 +1935,11 @@ a.scorers__row:hover {
 
   .stat {
     flex: 1 1 auto;
-    background: none;
-    border-radius: 0;
-    border-left: 1px solid var(--line);
     padding: 0 0 0 10px;
     gap: 2px;
   }
 
   .stat:first-child {
-    border-left: 0;
     padding-left: 0;
   }
 
@@ -1968,10 +1988,6 @@ a.scorers__row:hover {
 
   .stat--next span {
     font-size: 0.85rem;
-  }
-
-  .stat--live {
-    box-shadow: none;
   }
 
   /* Supercup: vier Angaben mit Wörtern, deshalb kleiner */
@@ -2252,11 +2268,10 @@ a.scorers__row:hover {
   }
 }
 
-/* Kader: Torschützen mit Gold, Silber und Bronze */
+/* Kader: Torschützen mit Gold, Silber und Bronze, durch Linien getrennt */
 .medals {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
 }
 
 .medal {
@@ -2266,15 +2281,17 @@ a.scorers__row:hover {
   grid-template-areas: 'badge names goals';
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
-  border-radius: var(--radius-s);
-  border: 1px solid color-mix(in srgb, var(--m) 45%, transparent);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--m) 20%, var(--surface-2)) 0%, var(--surface-2) 65%);
+  /* 5px links: Platz für den Ring um die Medaille */
+  padding: 12px 2px 12px 5px;
   text-decoration: none;
 }
 
-a.medal:hover {
-  border-color: var(--m);
+.medal + .medal {
+  border-top: 1px solid var(--line);
+}
+
+a.medal:hover .medal__names {
+  color: var(--m);
 }
 
 .medal--2 {
@@ -2346,7 +2363,20 @@ a.medal:hover {
       'badge goals'
       'names names';
     align-content: start;
-    padding: 14px 16px;
+    padding: 4px 22px;
+  }
+
+  .medal:first-child {
+    padding-left: 5px;
+  }
+
+  .medal:last-child {
+    padding-right: 2px;
+  }
+
+  .medal + .medal {
+    border-top: 0;
+    border-left: 1px solid var(--line);
   }
 
   .medal__goals {
@@ -2356,7 +2386,7 @@ a.medal:hover {
 
 /* Weitere Torschützen untereinander, mit geteiltem Rang und Positionsfarbe */
 .scorers__row {
-  grid-template-columns: 30px minmax(0, 1fr) 90px 28px;
+  grid-template-columns: 30px minmax(0, 1fr) min(90px, 16cqi) 28px;
 }
 
 .scorers__name {

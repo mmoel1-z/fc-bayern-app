@@ -193,7 +193,7 @@ function CompMatches({ list }: { list: Match[] }) {
         ))}
       </ul>
       {cut && (
-        <button type="button" className="more" onClick={() => setAll((a) => !a)}>
+        <button type="button" className="more" aria-expanded={all} onClick={() => setAll((a) => !a)}>
           {all ? 'Weniger anzeigen' : `Alle ${list.length} Spiele anzeigen`}
         </button>
       )}
@@ -214,7 +214,7 @@ function BundesligaTable({ live }: { live: Match[] }) {
         <>
           <LeagueTable rows={data} limit={all ? undefined : PREVIEW_TABLE} />
           {all && <TableLegend />}
-          <button type="button" className="more" onClick={() => setAll((a) => !a)}>
+          <button type="button" className="more" aria-expanded={all} onClick={() => setAll((a) => !a)}>
             {all ? 'Weniger anzeigen' : 'Ganze Tabelle anzeigen'}
           </button>
         </>
@@ -234,7 +234,7 @@ function UclTable({ rows }: { rows: TableRow[] }) {
     <Tile title="Tabelle" sub={`Ligaphase, ${rows.length} Teams`} className="tile--table">
       <LeagueTable rows={rows} indices={all ? undefined : indices} zoneOf={uclZone} />
       <TableLegend kind="ucl" />
-      <button type="button" className="more" onClick={() => setAll((a) => !a)}>
+      <button type="button" className="more" aria-expanded={all} onClick={() => setAll((a) => !a)}>
         {all ? 'Weniger anzeigen' : 'Ganze Tabelle anzeigen'}
       </button>
     </Tile>
