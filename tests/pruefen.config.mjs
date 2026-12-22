@@ -39,7 +39,8 @@ export default {
     }
     node('node_modules/typescript/bin/tsc', '-b')
     node('node_modules/vite/bin/vite.js', 'build')
-    node('node_modules/oxlint/bin/oxlint', '--deny-warnings')
+    // Entwürfe in design/ liegen nur lokal und gehören nicht zur App
+    node('node_modules/oxlint/bin/oxlint', '--deny-warnings', '--ignore-pattern', 'design/**')
     console.log('✓ Build und Lint sauber')
   },
   async netz(p, s) {
