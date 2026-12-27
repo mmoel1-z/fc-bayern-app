@@ -22,8 +22,14 @@ Stand, Entscheidungen und Hintergründe. Die Regeln für die Arbeit stehen in `C
 
 Fehlerbehebungen 0.6.9 (nur mit simulierten Spielen geprüft): K.-o.-Spiele gelten bis 200 Minuten nach Anpfiff als laufend, andere bis 150 (`isLive()` in `src/lib/match.ts`). „Termine“ zeigt nur Spiele, die noch nicht angepfiffen sind. Tore ohne eingetragenen Schützen fehlen in der Torschützenliste, bis der Name da ist. Kader zwischen 760 und 1040 px Seitenbreite in zwei Spalten.
 
-Offene Punkte:
-- Live-Modus (minütliches Nachladen, geschätzte Spielminute in `src/lib/match.ts`): Spielstand und Spielminute hat Marcel beim Bremen-Spiel am 18.12.2026 auf dem iPhone bestätigt. Seit 0.6.3 lädt auch die Tabelle auf der Startseite jede Minute mit (am laufenden Spiel geprüft).
+Live-Modus (minütliches Nachladen, geschätzte Spielminute in `src/lib/match.ts`): Spielstand und Spielminute hat Marcel beim Bremen-Spiel am 18.12.2026 auf dem iPhone bestätigt. Seit 0.6.3 lädt auch die Tabelle auf der Startseite jede Minute mit (am laufenden Spiel geprüft).
+
+## Offene Punkte
+
+- GitHub Actions per Tag oder per SHA einbinden (Marcels Entscheidung, siehe „Sicherheit“).
+
+## Regelmäßig zu tun
+
 - Kader in `src/data/kader.json` muss bei Transfers von Hand gepflegt werden (Quellen: DFB-Datencenter, Wikipedia). Die Kadernamen dienen auch dem Bayern-Filter der News.
 - Free-TV-Spiele und Champions-League-Spiele bei Prime Video in `src/data/uebertragung.json` von Hand nachtragen (siehe „Streamer“).
 - GitHub schaltet den Zeitplan der Action nach 60 Tagen ohne Aktivität im Repo ab; dann unter Actions wieder einschalten.
@@ -43,7 +49,7 @@ Offene Punkte:
 - CSP als `<meta>` nur beim Build (Plugin in `vite.config.ts`; im Dev-Server keine CSP wegen HMR). Neue fremde Datenquelle → `connect-src` ergänzen. `img-src https:` bleibt offen wegen der Wappen-Hosts der OpenLigaDB. Referrer: `no-referrer` in `index.html`.
 - Action: Build-Job nur `contents: read`; `pages`/`id-token` nur im deploy-Job.
 - Commit-Adresse: Repo-lokal `368526946+mmoel1-z@users.noreply.github.com`. Bei GitHub sind „Keep my email private“ und die Push-Sperre an (Push mit privater Adresse wird mit GH007 abgelehnt). Die Historie wurde am 18.12.2026 umgeschrieben (Force-Push); die alten Commits sind über ihre SHA bei GitHub noch abrufbar, bis GitHub sie aufräumt. Lokale Sicherung: Branch `backup-vor-umschreiben`.
-- Offen (Marcels Entscheidung): Actions per Tag statt SHA.
+- Actions per Tag statt SHA: siehe „Offene Punkte“.
 
 ## App-Symbol und Home-Bildschirm (Version 0.6.2)
 

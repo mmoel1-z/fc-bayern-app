@@ -5,7 +5,9 @@ Private, inoffizielle Fan-Web-App von Marcel (nur er nutzt sie), am PC und am iP
 - Live: https://mmoel1-z.github.io/fc-bayern-app/
 - Repo: https://github.com/mmoel1-z/fc-bayern-app (**öffentlich**, Branch `main`, jeder Push ist sofort live)
 
-Hintergründe stehen in `docs/projektnotizen.md`. Vor Arbeiten an einem Bereich den passenden Abschnitt dort lesen: Stand und offene Punkte, News, Sicherheit, App-Symbol, Design, Seitenstruktur, Frontend-Bewertung, Spieldetails und Streamer. Neue Entscheidungen dort eintragen, nicht hier.
+Hintergründe stehen in `docs/projektnotizen.md`. Vor Arbeiten an einem Bereich den passenden Abschnitt dort lesen: Stand, Offene Punkte, Regelmäßig zu tun, News, Sicherheit, App-Symbol, Design, Seitenstruktur, Frontend-Bewertung, Spieldetails und Streamer. Neue Entscheidungen dort eintragen, nicht hier.
+
+Offene Punkte stehen nur im Abschnitt „Offene Punkte“ der Projektnotizen, je Punkt eine Zeile mit „- “ am Zeilenanfang. Erledigtes wird im selben Commit entfernt. Jarvis OS zählt diese Zeilen.
 
 ## Zusammenarbeit
 - Sprache: Deutsch, immer. Auch Zwischenmeldungen, Rückfragen und Zusammenfassungen. Marcel ist Business Analyst und programmiert nicht: Ergebnisse in Alltagssprache, Fachbegriffe kurz erklären.
