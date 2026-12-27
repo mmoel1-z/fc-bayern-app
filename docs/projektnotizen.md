@@ -2,7 +2,7 @@
 
 Stand, Entscheidungen und Hintergründe. Die Regeln für die Arbeit stehen in `CLAUDE.md`.
 
-## Stand (27.12.2026, Version 0.6.9)
+## Stand (27.12.2026, Version 0.6.10)
 
 | Phase | Inhalt | Stand |
 |---|---|---|
@@ -19,6 +19,7 @@ Stand, Entscheidungen und Hintergründe. Die Regeln für die Arbeit stehen in `C
 | 5g | Feinschliff „Paket B“: Kader zweispaltig, Kennzahlen-Leiste, Pfeil; Spieldetails D1 und Streamer (v0.6.7) | fertig |
 | 5h | Feinschliff „Paket C“: Torschützen beim letzten Spiel, weniger Kästen in Kästen (v0.6.8) | fertig |
 | 5i | Fehlerbehebungen aus der Wochenprüfung (v0.6.9) | fertig |
+| 5j | Kader und Sender geprüft (Stand 27.12.2026), gleiche Schriftgröße für lange Namen im Kader am PC (v0.6.10) | fertig |
 
 Fehlerbehebungen 0.6.9 (nur mit simulierten Spielen geprüft): K.-o.-Spiele gelten bis 200 Minuten nach Anpfiff als laufend, andere bis 150 (`isLive()` in `src/lib/match.ts`). „Termine“ zeigt nur Spiele, die noch nicht angepfiffen sind. Tore ohne eingetragenen Schützen fehlen in der Torschützenliste, bis der Name da ist. Kader zwischen 760 und 1040 px Seitenbreite in zwei Spalten.
 
@@ -26,7 +27,8 @@ Live-Modus (minütliches Nachladen, geschätzte Spielminute in `src/lib/match.ts
 
 ## Offene Punkte
 
-- GitHub Actions per Tag oder per SHA einbinden (Marcels Entscheidung, siehe „Sicherheit“).
+- Kader nach Ende des Wintertransferfensters Anfang Februar 2027 erneut prüfen (zuletzt geprüft am 27.12.2026).
+- Noch nicht feststehende Sender nachtragen: weitere Bayern-Spiele im Free-TV (RTL gibt seine Bundesliga-Spiele nach und nach bekannt), Pokal ab Halbfinale und Champions League ab Februar 2027 (dienstags DAZN oder Prime Video).
 
 ## Regelmäßig zu tun
 
@@ -49,7 +51,7 @@ Live-Modus (minütliches Nachladen, geschätzte Spielminute in `src/lib/match.ts
 - CSP als `<meta>` nur beim Build (Plugin in `vite.config.ts`; im Dev-Server keine CSP wegen HMR). Neue fremde Datenquelle → `connect-src` ergänzen. `img-src https:` bleibt offen wegen der Wappen-Hosts der OpenLigaDB. Referrer: `no-referrer` in `index.html`.
 - Action: Build-Job nur `contents: read`; `pages`/`id-token` nur im deploy-Job.
 - Commit-Adresse: Repo-lokal `368526946+mmoel1-z@users.noreply.github.com`. Bei GitHub sind „Keep my email private“ und die Push-Sperre an (Push mit privater Adresse wird mit GH007 abgelehnt). Die Historie wurde am 18.12.2026 umgeschrieben (Force-Push); die alten Commits sind über ihre SHA bei GitHub noch abrufbar, bis GitHub sie aufräumt. Lokale Sicherung: Branch `backup-vor-umschreiben`.
-- Actions per Tag statt SHA: siehe „Offene Punkte“.
+- Entschieden am 27.12.2026: Die GitHub Actions in `deploy.yml` bleiben per Tag eingebunden, nicht per SHA.
 
 ## App-Symbol und Home-Bildschirm (Version 0.6.2)
 

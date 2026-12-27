@@ -42,3 +42,4 @@ npm run dev
 | 5g | Handy: Kader zweispaltig, Kennzahlen als schmale Leiste, Pfeil an aufklappbaren Spielen; Spieldetails nach Mannschaft, Sender/Streamer (v0.6.7) | fertig |
 | 5h | Torschützen auch beim letzten Spiel, weniger Kästen in den Kacheln (v0.6.8) | fertig |
 | 5i | Fehlerbehebungen: Live-Ansicht bis nach dem Elfmeterschießen, Kader in mittleren Breiten, Tore ohne Schützen (v0.6.9) | fertig |
+| 5j | Kader und Sender geprüft (Stand 27.12.2026), gleiche Schriftgröße für lange Namen im Kader am PC (v0.6.10) | fertig |

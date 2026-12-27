@@ -2250,12 +2250,12 @@ a.scorers__row:hover {
   }
 
   .player__name--long {
-    font-size: 4.25cqi;
+    font-size: min(0.92rem, 4.25cqi);
     letter-spacing: -0.03em;
   }
 
   .player__name--xlong {
-    font-size: 3.9cqi;
+    font-size: min(0.92rem, 3.9cqi);
     letter-spacing: -0.04em;
   }
 
