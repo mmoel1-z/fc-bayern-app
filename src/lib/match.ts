@@ -2,8 +2,15 @@ import { BAYERN_ID, type Match } from '../api/openligadb'
 
 const TZ = 'Europe/Berlin'
 
-/** Wie lange ein Spiel nach Anpfiff höchstens als "läuft" gilt (Verlängerung eingeschlossen). */
+/** Wie lange ein Spiel nach Anpfiff höchstens als "läuft" gilt; K.-o.-Spiele länger wegen Verlängerung und Elfmeterschießen. */
 const LIVE_WINDOW_MS = 150 * 60 * 1000
+const LIVE_WINDOW_KO_MS = 200 * 60 * 1000
+
+/** Alles außer Bundesliga und Champions-League-Ligaphase (dort heißen die Runden „1.Spieltag“ usw.) */
+function isKnockout(m: Match): boolean {
+  const id = m.leagueShortcut.toLowerCase()
+  return id !== 'bl1' && !(id === 'ucl' && /spieltag/i.test(m.group?.groupName ?? ''))
+}
 
 export type Score = { home: number; away: number; label?: string }
 
@@ -13,7 +20,7 @@ export function kickoff(m: Match): Date {
 
 export function isLive(m: Match, now = Date.now()): boolean {
   const start = kickoff(m).getTime()
-  return !m.matchIsFinished && now >= start && now - start < LIVE_WINDOW_MS
+  return !m.matchIsFinished && now >= start && now - start < (isKnockout(m) ? LIVE_WINDOW_KO_MS : LIVE_WINDOW_MS)
 }
 
 export function isUpcoming(m: Match, now = Date.now()): boolean {

@@ -164,7 +164,7 @@ export default function Kader() {
         ))}
       </ul>
 
-      <div className="lay" style={{ '--cols': 4 } as CSSProperties}>
+      <div className="lay lay--kader" style={{ '--cols': 4 } as CSSProperties}>
         <Scorers scorers={scorers} loading={loading} error={error} reload={reload} />
 
         {POSITIONS.map((pos) => {

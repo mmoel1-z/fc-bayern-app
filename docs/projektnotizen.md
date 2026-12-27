@@ -2,7 +2,7 @@
 
 Stand, Entscheidungen und Hintergründe. Die Regeln für die Arbeit stehen in `CLAUDE.md`.
 
-## Stand (18.12.2026, Version 0.6.8)
+## Stand (27.12.2026, Version 0.6.9)
 
 | Phase | Inhalt | Stand |
 |---|---|---|
@@ -18,6 +18,9 @@ Stand, Entscheidungen und Hintergründe. Die Regeln für die Arbeit stehen in `C
 | 5f | Statusleiste wie bei der Bücher App (v0.6.6) | fertig, auf dem iPhone bestätigt |
 | 5g | Feinschliff „Paket B“: Kader zweispaltig, Kennzahlen-Leiste, Pfeil; Spieldetails D1 und Streamer (v0.6.7) | fertig |
 | 5h | Feinschliff „Paket C“: Torschützen beim letzten Spiel, weniger Kästen in Kästen (v0.6.8) | fertig |
+| 5i | Fehlerbehebungen aus der Wochenprüfung (v0.6.9) | fertig |
+
+Fehlerbehebungen 0.6.9 (nur mit simulierten Spielen geprüft): K.-o.-Spiele gelten bis 200 Minuten nach Anpfiff als laufend, andere bis 150 (`isLive()` in `src/lib/match.ts`). „Termine“ zeigt nur Spiele, die noch nicht angepfiffen sind. Tore ohne eingetragenen Schützen fehlen in der Torschützenliste, bis der Name da ist. Kader zwischen 760 und 1040 px Seitenbreite in zwei Spalten.
 
 Offene Punkte:
 - Live-Modus (minütliches Nachladen, geschätzte Spielminute in `src/lib/match.ts`): Spielstand und Spielminute hat Marcel beim Bremen-Spiel am 18.12.2026 auf dem iPhone bestätigt. Seit 0.6.3 lädt auch die Tabelle auf der Startseite jede Minute mit (am laufenden Spiel geprüft).

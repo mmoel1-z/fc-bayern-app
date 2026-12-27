@@ -1630,6 +1630,13 @@ a.scorers__row:hover {
   }
 }
 
+/* Kader: Für vier Positionsspalten ist erst ab 1040 px Platz, vorher ragten die Torzahlen heraus */
+@container page (min-width: 760px) and (max-width: 1039.98px) {
+  .lay--kader {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* Start: Bühne mit nächstem Spiel, rechts letztes Spiel und Form */
 .hero--stage {
   display: grid;

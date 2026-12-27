@@ -41,3 +41,4 @@ npm run dev
 | 5f | Home-Bildschirm: Statusleiste wie bei der Bücher App, gegen die unscharfe Kopfzeile (v0.6.6) | fertig |
 | 5g | Handy: Kader zweispaltig, Kennzahlen als schmale Leiste, Pfeil an aufklappbaren Spielen; Spieldetails nach Mannschaft, Sender/Streamer (v0.6.7) | fertig |
 | 5h | Torschützen auch beim letzten Spiel, weniger Kästen in den Kacheln (v0.6.8) | fertig |
+| 5i | Fehlerbehebungen: Live-Ansicht bis nach dem Elfmeterschießen, Kader in mittleren Breiten, Tore ohne Schützen (v0.6.9) | fertig |

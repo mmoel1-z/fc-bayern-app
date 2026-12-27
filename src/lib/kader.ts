@@ -96,7 +96,8 @@ export function bayernGoals(matches: Match[]): BayernGoal[] {
       const team1Scored = g.scoreTeam1 > prev.a
       prev = { a: g.scoreTeam1, b: g.scoreTeam2 }
       const bayernScored = team1Scored === home
-      if (!bayernScored || g.isOwnGoal) continue
+      // Fehlt der Schütze noch, zählt das Tor hier erst, sobald er eingetragen ist
+      if (!bayernScored || g.isOwnGoal || !g.goalGetterName?.trim()) continue
       const own = home ? g.scoreTeam1 : g.scoreTeam2
       const other = home ? g.scoreTeam2 : g.scoreTeam1
       const player = findPlayer(g.goalGetterName)

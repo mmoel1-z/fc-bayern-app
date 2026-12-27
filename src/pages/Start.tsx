@@ -17,6 +17,7 @@ import {
   hasLongWord,
   isHome,
   isLive,
+  isUpcoming,
   kickoff,
   liveMinute,
   opponent,
@@ -260,7 +261,7 @@ export default function Start() {
   const finished = data?.filter((m) => m.matchIsFinished) ?? []
   const last = finished.at(-1)
   const form = finished.slice(-5)
-  const upcoming = (data ?? []).filter((m) => !m.matchIsFinished && m !== next).slice(0, FIXTURES)
+  const upcoming = (data ?? []).filter((m) => isUpcoming(m, now) && m !== next).slice(0, FIXTURES)
 
   return (
     <section className="page">
